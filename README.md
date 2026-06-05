@@ -48,6 +48,18 @@ python src\examples\xpbd_chain_3d\run.py --compliance 1e-3
 
 The first particle is fixed, the remaining particles are advanced under gravity, and XPBD distance constraints keep neighboring particles close to their rest spacing.
 
+## Compare Against Free-Fall Analytics
+
+```powershell
+python src\examples\free_fall_3d\run.py
+```
+
+This compares one CUDA particle under gravity with both the continuous free-fall solution and the discrete semi-implicit Euler solution used by the integrator.
+
+```powershell
+python tests\smoke_free_fall.py
+```
+
 ## Smoke Test
 
 ```powershell
