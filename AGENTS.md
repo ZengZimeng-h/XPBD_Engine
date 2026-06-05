@@ -35,6 +35,20 @@ papers/Macklin_Muller_Chentanez_2016_XPBD_Position-Based_Simulation_of_Compliant
 
 Use these papers as the primary references when designing constraints, compliance handling, particle-based fluids, elastic bodies, contact, and fluid-solid coupling. Do not continue with an MPM-based solver design for this project unless the user explicitly requests a separate comparison or baseline.
 
+During the current development stage, implementations must follow the algorithms in these papers strictly. Before adding or changing solver logic, check the relevant paper section first and keep the code aligned with the paper's equations and simulation loop.
+
+For XPBD constraints, preserve the paper's compliant constraint update structure:
+
+```text
+alpha_tilde = compliance / dt^2
+delta_lambda = (-C(x) - alpha_tilde * lambda) /
+               (sum_i w_i |grad_i C|^2 + alpha_tilde)
+delta_x_i = w_i * grad_i C * delta_lambda
+lambda += delta_lambda
+```
+
+Any engineering adaptation for CUDA parallelism, memory layout, graph coloring, fixed-capacity buffers, or batching must be documented in code comments or nearby docs. The note must explain why the adaptation is equivalent to, or a controlled approximation of, the paper algorithm. Do not introduce undocumented solver heuristics.
+
 ## Reading Project Documents
 
 Project Markdown documents are written in UTF-8. On Windows PowerShell, the default console encoding may display Chinese text as mojibake even when the file is valid.

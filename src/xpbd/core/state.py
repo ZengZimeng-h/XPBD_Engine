@@ -1,0 +1,69 @@
+"""Global particle state for XPBD simulations."""
+
+import taichi as ti
+
+
+@ti.data_oriented
+class SimulationState:
+    """Preallocated particle state stored in Taichi fields."""
+
+    def __init__(self, max_particles: int):
+        self.max_particles = int(max_particles)
+        self.particle_count = ti.field(dtype=ti.i32, shape=())
+        self.x = ti.Vector.field(3, dtype=ti.f32, shape=self.max_particles)
+        self.x_prev = ti.Vector.field(3, dtype=ti.f32, shape=self.max_particles)
+        self.v = ti.Vector.field(3, dtype=ti.f32, shape=self.max_particles)
+        self.inv_mass = ti.field(dtype=ti.f32, shape=self.max_particles)
+        self.phase = ti.field(dtype=ti.i32, shape=self.max_particles)
+
+    @ti.kernel
+    def clear(self):
+        self.particle_count[None] = 0
+        zero = ti.Vector([0.0, 0.0, 0.0])
+        for i in range(self.max_particles):
+            self.x[i] = zero
+            self.x_prev[i] = zero
+            self.v[i] = zero
+            self.inv_mass[i] = 0.0
+            self.phase[i] = 0
+
+    @ti.kernel
+    def initialize_chain(
+        self,
+        particle_count: ti.i32,
+        start_x: ti.f32,
+        start_y: ti.f32,
+        start_z: ti.f32,
+        spacing: ti.f32,
+        particle_mass: ti.f32,
+    ):
+        count = particle_count
+        if count < 0:
+            count = 0
+        if count > self.max_particles:
+            count = self.max_particles
+
+        self.particle_count[None] = count
+        zero = ti.Vector([0.0, 0.0, 0.0])
+        inv_m = 1.0 / particle_mass
+
+        for i in range(self.max_particles):
+            if i < count:
+                pos = ti.Vector([start_x + spacing * i, start_y, start_z])
+                self.x[i] = pos
+                self.x_prev[i] = pos
+                self.v[i] = zero
+                self.inv_mass[i] = inv_m
+                self.phase[i] = 0
+
+                if i == 0:
+                    self.inv_mass[i] = 0.0
+            else:
+                self.x[i] = zero
+                self.x_prev[i] = zero
+                self.v[i] = zero
+                self.inv_mass[i] = 0.0
+                self.phase[i] = 0
+
+    def count(self) -> int:
+        return int(self.particle_count[None])

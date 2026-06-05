@@ -1,0 +1,13 @@
+simulation:
+  dt: 0.008333333333333333
+  substeps: 1
+  iterations: 20
+  gravity_y: -9.81
+
+chain:
+  particles: 16
+  spacing: 0.08
+  mass: 1.0
+  compliance: 1.0e-6
+  steps: 240
+
