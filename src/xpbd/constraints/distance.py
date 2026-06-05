@@ -35,31 +35,6 @@ class DistanceConstraints:
             self.lambda_accum[c] = 0.0
 
     @ti.kernel
-    def initialize_chain(self, particle_count: ti.i32, spacing: ti.f32, compliance: ti.f32):
-        count = particle_count - 1
-        if count < 0:
-            count = 0
-        if count > self.max_constraints:
-            count = self.max_constraints
-
-        self.constraint_count[None] = count
-        for c in range(self.max_constraints):
-            if c < count:
-                self.particle_i[c] = c
-                self.particle_j[c] = c + 1
-                self.color[c] = c % 2
-                self.rest_length[c] = spacing
-                self.compliance[c] = compliance
-                self.lambda_accum[c] = 0.0
-            else:
-                self.particle_i[c] = 0
-                self.particle_j[c] = 0
-                self.color[c] = 0
-                self.rest_length[c] = 0.0
-                self.compliance[c] = 0.0
-                self.lambda_accum[c] = 0.0
-
-    @ti.kernel
     def reset_lambdas(self):
         count = self.constraint_count[None]
         for c in range(self.max_constraints):

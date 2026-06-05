@@ -16,6 +16,10 @@ from xpbd.core.config import SolverConfig
 from xpbd.core.runtime import init_taichi_cuda
 from xpbd.core.solver import XPBDSolver
 from xpbd.core.state import SimulationState
+from examples.common.particle_setup import (
+    setup_chain_distance_constraints,
+    setup_segment_particles,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -55,19 +59,21 @@ def main() -> None:
     init_taichi_cuda()
 
     state = SimulationState(max_particles=2)
-    state.initialize_segment(
-        0.0,
-        args.anchor_y,
-        0.0,
-        0.0,
-        args.anchor_y - args.rest_length,
-        0.0,
+    setup_segment_particles(
+        state,
+        (0.0, args.anchor_y, 0.0),
+        (0.0, args.anchor_y - args.rest_length, 0.0),
         args.mass,
-        1,
+        fix_first=True,
     )
 
     constraints = DistanceConstraints(max_constraints=1, state=state)
-    constraints.initialize_chain(2, args.rest_length, args.compliance)
+    setup_chain_distance_constraints(
+        constraints,
+        2,
+        args.rest_length,
+        args.compliance,
+    )
     solver = XPBDSolver(
         state=state,
         distance_constraints=constraints,
@@ -109,4 +115,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

@@ -49,6 +49,8 @@ lambda += delta_lambda
 
 Any engineering adaptation for CUDA parallelism, memory layout, graph coloring, fixed-capacity buffers, or batching must be documented in code comments or nearby docs. The note must explain why the adaptation is equivalent to, or a controlled approximation of, the paper algorithm. Do not introduce undocumented solver heuristics.
 
+Example scenes and validation cases must not drive changes to core APIs merely for scene setup. Put example-only particle layouts, analytic test initialization, procedural demo topology, and validation helpers under `src/examples/` or `tests/`. Promote code into `src/xpbd/` only when it is a reusable simulation primitive needed by the engine itself.
+
 ## Reading Project Documents
 
 Project Markdown documents are written in UTF-8. On Windows PowerShell, the default console encoding may display Chinese text as mojibake even when the file is valid.

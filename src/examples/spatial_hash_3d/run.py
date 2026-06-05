@@ -14,6 +14,7 @@ if str(SRC_ROOT) not in sys.path:
 from xpbd.collision.spatial_hash import SpatialHash3D
 from xpbd.core.runtime import init_taichi_cuda
 from xpbd.core.state import SimulationState
+from examples.common.particle_setup import setup_lattice_particles
 
 
 def parse_args() -> argparse.Namespace:
@@ -51,13 +52,10 @@ def main() -> None:
 
     particle_count = args.nx * args.ny * args.nz
     state = SimulationState(max_particles=particle_count)
-    state.initialize_lattice(
-        args.nx,
-        args.ny,
-        args.nz,
-        0.25,
-        0.25,
-        0.25,
+    setup_lattice_particles(
+        state,
+        (args.nx, args.ny, args.nz),
+        (0.25, 0.25, 0.25),
         args.spacing,
         1.0,
     )
@@ -90,4 +88,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

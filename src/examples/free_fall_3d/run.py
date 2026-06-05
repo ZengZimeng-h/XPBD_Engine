@@ -14,6 +14,7 @@ if str(SRC_ROOT) not in sys.path:
 from xpbd.core.integrator import ParticleIntegrator
 from xpbd.core.runtime import init_taichi_cuda
 from xpbd.core.state import SimulationState
+from examples.common.particle_setup import setup_lattice_particles
 
 
 def parse_args() -> argparse.Namespace:
@@ -41,13 +42,10 @@ def main() -> None:
     init_taichi_cuda()
 
     state = SimulationState(max_particles=1)
-    state.initialize_lattice(
-        1,
-        1,
-        1,
-        0.0,
-        args.initial_y,
-        0.0,
+    setup_lattice_particles(
+        state,
+        (1, 1, 1),
+        (0.0, args.initial_y, 0.0),
         1.0,
         1.0,
     )
@@ -94,4 +92,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
