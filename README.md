@@ -125,6 +125,20 @@ This validates the generic XPBD particle-halfspace contact constraint generated 
 python tests\smoke_contact_box.py
 ```
 
+## GPU Particle Rendering
+
+```powershell
+python src\examples\particle_viewer_3d\run.py --save-image outputs\renders\particle_viewer_3d.png
+```
+
+This uses Taichi GGUI to render `SimulationState.x` directly as particles on the GPU through `scene.particles`.
+
+Smoke test:
+
+```powershell
+python tests\smoke_particle_viewer.py
+```
+
 ## Project Rules
 
 See `AGENTS.md` before changing solver code. Current development must follow the downloaded XPBD and Unified Particle Physics papers strictly, and new Taichi APIs must be checked against local or official documentation before use.

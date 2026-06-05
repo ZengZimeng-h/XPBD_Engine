@@ -18,6 +18,7 @@ build/
 
 # Simulation outputs and generated caches
 outputs/
+imgui.ini
 *.mp4
 *.avi
 *.mov
@@ -27,4 +28,3 @@ outputs/
 
 # Local dependency downloads
 downloads/
-

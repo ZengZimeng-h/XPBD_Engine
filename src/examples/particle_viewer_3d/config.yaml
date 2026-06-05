@@ -1,0 +1,11 @@
+viewer:
+  particle_radius: 0.018
+  show_window: false
+  save_image: outputs/renders/particle_viewer_3d.png
+
+chain:
+  particles: 32
+  steps: 240
+  spacing: 0.04
+  compliance: 1.0e-6
+
