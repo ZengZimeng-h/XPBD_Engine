@@ -75,6 +75,20 @@ Spatial hash smoke test:
 python tests\smoke_spatial_hash.py
 ```
 
+## Run The Fluid Box Example
+
+```powershell
+python src\examples\fluid_box_3d\run.py
+```
+
+This example is the first XPBD/PBF fluid milestone. It uses the CUDA spatial hash to solve unilateral density constraints for a small particle block inside a hard box. The density violation metrics correspond to the paper constraint `rho / rho_0 - 1 <= 0`; absolute density error also includes under-density at free surfaces.
+
+Fluid box smoke test:
+
+```powershell
+python tests\smoke_fluid_box.py
+```
+
 ## Project Rules
 
 See `AGENTS.md` before changing solver code. Current development must follow the downloaded XPBD and Unified Particle Physics papers strictly, and new Taichi APIs must be checked against local or official documentation before use.

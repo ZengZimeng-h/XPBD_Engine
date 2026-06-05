@@ -90,8 +90,8 @@ class SimulationState:
         for i in range(self.max_particles):
             if i < count:
                 ix = i % nx
-                iy = (i / nx) % ny
-                iz = i / (nx * ny)
+                iy = (i // nx) % ny
+                iz = i // (nx * ny)
                 pos = ti.Vector(
                     [
                         origin_x + spacing * ix,
