@@ -1,0 +1,1459 @@
+﻿<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="Docusaurus v2.0.0-beta.15">
+<link rel="preconnect" href="https://www.google-analytics.com">
+<link rel="preconnect" href="https://www.googletagmanager.com">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9K17QVGTR6"></script>
+<script>function gtag(){dataLayer.push(arguments)}window.dataLayer=window.dataLayer||[],gtag("js",new Date),gtag("config","G-9K17QVGTR6",{anonymize_ip:!0})</script>
+<link rel="search" type="application/opensearchdescription+xml" title="Taichi Docs" href="/opensearch.xml">
+<script>!function(t,h,e,j,s,n){t.hj=t.hj||function(){(t.hj.q=t.hj.q||[]).push(arguments)},t._hjSettings={hjid:2765142,hjsv:6},s=h.getElementsByTagName("head")[0],(n=h.createElement("script")).async=1,n.src="https://static.hotjar.com/c/hotjar-"+t._hjSettings.hjid+".js?sv="+t._hjSettings.hjsv,s.appendChild(n)}(window,document)</script>
+<link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Taichi Docs RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Taichi Docs Atom Feed">
+<link rel="alternate" type="application/rss+xml" href="/user-stories/rss.xml" title="Taichi Docs RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/user-stories/atom.xml" title="Taichi Docs Atom Feed">
+<link rel="alternate" type="application/rss+xml" href="/newsletter/rss.xml" title="Taichi Docs RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/newsletter/atom.xml" title="Taichi Docs Atom Feed"><title data-react-helmet="true">taichi.math — taichi-api-docstring  documentation</title><meta data-react-helmet="true" property="og:title" content="Taichi Docs"><meta data-react-helmet="true" name="twitter:card" content="summary_large_image"><meta data-react-helmet="true" property="og:url" content="https://docs.taichi-lang.org/api/taichi/math/"><meta data-react-helmet="true" name="docsearch:language" content="en"><meta data-react-helmet="true" name="docsearch:version" content="v1.6.0"><meta data-react-helmet="true" name="docsearch:docusaurus_tag" content="docs-default-v1.6.0"><meta data-react-helmet="true" name="docsearch:category" content="api"><link data-react-helmet="true" rel="icon" href="/img/black_or_white.svg"><link data-react-helmet="true" rel="canonical" href="https://docs.taichi-lang.org/api/taichi/math/"><link data-react-helmet="true" rel="alternate" href="https://docs.taichi-lang.org/api/taichi/math/" hreflang="en"><link data-react-helmet="true" rel="alternate" href="https://docs.taichi-lang.org/zh-Hans/api/taichi/math/" hreflang="zh-Hans"><link data-react-helmet="true" rel="alternate" href="https://docs.taichi-lang.org/fr-FR/api/taichi/math/" hreflang="fr-FR"><link data-react-helmet="true" rel="alternate" href="https://docs.taichi-lang.org/api/taichi/math/" hreflang="x-default"><link data-react-helmet="true" rel="preconnect" href="https://6NDEOARB8Z-dsn.algolia.net" crossorigin="anonymous"><link href='/assets/css/styles.9af1f936.css' rel='stylesheet'/>
+<link rel="preload" href="/assets/js/runtime~main.53f3c8b7.js" as="script">
+<link rel="preload" href="/assets/js/main.1619d99f.js" as="script">
+</head>
+<body>
+<script>!function(){function t(t){document.documentElement.setAttribute("data-theme",t)}var e=function(){var t=null;try{t=localStorage.getItem("theme")}catch(t){}return t}();t(null!==e?e:"dark")}()</script><div id="__docusaurus">
+<div role="region"><a href="#" class="skipToContent_ZgBM">Skip to main content</a></div><nav id="header-nav" class="bg-grey-0 border-b border-grey-3 flex items-center justify-between sticky top-0 desktop:h-20 h-16 z-30 px-3 desktop:px-8"><div class="flex items-center space-x-5"><a href="https://docs.taichi-lang.org"><svg width="156" height="33" viewBox="0 0 156 33" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#a)" fill="currentColor"><path d="M20.894 6.438c-.027 2.207-1.123 3.982-3.04 5.299-1.674 1.151-3.396 2.237-4.993 3.492-2.609 2.056-4.316 4.721-4.37 8.148-.057 3.728 1.616 6.596 4.722 8.626.057.038.122.069.179.104.275.169.5.42.302.72-.096.142-.45.212-.65.158-1.673-.409-3.28-1.005-4.751-1.918C3.533 28.113.753 23.832.11 18.256-.802 10.274 3.938 2.88 11.486.493c1.864-.593 3.743-.724 5.6.058 2.368.99 3.885 3.273 3.808 5.887ZM32.094 19.176c-.038 1.471-.451 3.12-1.986 4.278-1.788 1.348-4.091 1.26-5.497-.204a3.899 3.899 0 0 1-.886-1.486 4.007 4.007 0 0 1-.165-1.725 3.958 3.958 0 0 1 .596-1.63 3.91 3.91 0 0 1 1.234-1.208c.191-.12.386-.235.58-.347 1.605-.905 2.327-2.322 2.38-4.132.023-.177.065-.354.123-.523.18.077.385.115.534.235 1.971 1.548 3.087 3.87 3.087 6.742ZM81.288 15.726c1.104 0 1.758.466 1.758.466l.92-1.61c-.458-.285-1.428-.785-2.968-.785-3.377 0-5.409 2.453-5.409 5.46s2.032 5.46 5.41 5.46c1.588 0 2.612-.55 2.967-.781l-.924-1.606a3.48 3.48 0 0 1-1.757.466c-2.082 0-3.335-1.583-3.335-3.531.004-1.864 1.26-3.539 3.338-3.539ZM71.644 8.025a1.503 1.503 0 0 0-1.49 1.49c-.004.2.034.4.107.585a1.54 1.54 0 0 0 .814.828c.183.077.378.116.576.112a1.423 1.423 0 0 0 1.047-.443 1.466 1.466 0 0 0 .44-1.07 1.441 1.441 0 0 0-.44-1.063 1.414 1.414 0 0 0-1.054-.439ZM70.471 24.47h.73c.431 0 .844-.172 1.15-.48.305-.309.477-.724.477-1.16v-8.737h-2.353v10.378h-.004ZM92.01 13.793c-1.409 0-2.482.55-3.135 1.456v-7.59l-2.357 1.017V24.47h2.357v-6.134c0-2.087 1.356-2.873 2.643-2.873 1.146 0 1.643.805 1.643 2.187v6.82h.73c.43 0 .843-.173 1.149-.482.306-.308.477-.723.477-1.159v-4.847c0-2.419-1.107-4.19-3.506-4.19ZM112.042 7.659l-2.357 1.017V24.47h2.357V7.659ZM49.993 24.47h2.357V9.936l-2.357.396v12.653M64.764 15.564c-.569-.94-1.726-1.771-3.395-1.771-3.156 0-5.077 2.445-5.077 5.46s1.921 5.46 5.076 5.46c1.968 0 2.968-1.313 3.396-1.767v1.517h.73c.214 0 .424-.042.623-.123a1.634 1.634 0 0 0 .878-.886c.08-.2.122-.412.122-.627v-8.734h-2.353v1.471Zm-2.968 7.224c-1.963 0-3.143-1.582-3.143-3.531 0-1.948 1.18-3.535 3.143-3.535 1.964 0 3.144 1.583 3.144 3.535 0 1.952-1.184 3.531-3.144 3.531ZM127.879 15.564c-.57-.94-1.727-1.771-3.396-1.771-3.155 0-5.077 2.445-5.077 5.46s1.922 5.46 5.077 5.46c1.967 0 2.968-1.313 3.396-1.767v1.517h.729a1.62 1.62 0 0 0 1.15-.481c.305-.308.474-.724.474-1.16v-8.729h-2.353v1.471Zm-2.968 7.224c-1.964 0-3.144-1.582-3.144-3.531 0-1.948 1.18-3.535 3.144-3.535 1.963 0 3.143 1.583 3.143 3.535 0 1.952-1.176 3.531-3.14 3.531h-.003ZM100.048 11.04c.194.004.389-.035.569-.112.179-.077.344-.189.481-.331.141-.139.252-.304.329-.49.076-.184.114-.38.11-.58a1.422 1.422 0 0 0-.435-1.063 1.462 1.462 0 0 0-1.062-.443 1.504 1.504 0 0 0-1.054 2.564 1.483 1.483 0 0 0 1.065.447l-.003.008ZM98.864 24.47h.73c.431 0 .844-.172 1.149-.48.306-.309.478-.724.478-1.16v-8.737h-2.353v10.378h-.004ZM139.086 13.793c-1.41 0-2.483.55-3.136 1.456v-1.156h-2.357v10.378h2.357v-6.134c0-2.087 1.352-2.873 2.643-2.873 1.146 0 1.642.805 1.642 2.187v6.82h.73a1.62 1.62 0 0 0 1.15-.482c.305-.308.477-.724.477-1.159v-4.847c0-2.419-1.108-4.19-3.506-4.19Z"></path><path d="M46.17 8.968h10.007v.967c0 .127-.026.254-.072.37-.05.115-.119.223-.207.311a.933.933 0 0 1-.309.208.917.917 0 0 1-.367.073h-9.049V8.968h-.004ZM112.042 22.422h6.131v.412c0 .436-.172.851-.474 1.16a1.617 1.617 0 0 1-1.15.48h-4.507v-2.052ZM153.628 15.564c-.57-.94-1.727-1.771-3.396-1.771-3.155 0-5.077 2.445-5.077 5.46s1.922 5.46 5.077 5.46c1.967 0 2.968-1.313 3.396-1.767v2.695c0 1.776-1.372 2.627-2.541 2.627-2.196 0-3.105-1.179-3.575-1.495l-.966 1.687c.191.189 1.291 1.74 4.583 1.74 2.583 0 4.855-1.401 4.855-4.805V14.093h-2.356v1.471Zm-2.968 7.224c-1.964 0-3.144-1.582-3.144-3.531 0-1.948 1.18-3.535 3.144-3.535 1.963 0 3.143 1.583 3.143 3.535 0 1.952-1.18 3.531-3.143 3.531Z"></path></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h156v33H0z"></path></clipPath></defs></svg></a><div class="hidden desktop:inline-block"><a href="https://github.com/taichi-dev/taichi" target="_blank" class="hover:no-underline"><div class="flex border border-grey-3 bg-grey-0 text-grey-4 rounded-sm text-caption"><div class="p-1 px-2 bg-grey-2 flex items-center"><svg width="16" height="16" viewBox="0 0 10 11" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M5 1.198c.159 0 .303.09.374.232l1.19 2.412 2.663.39a.417.417 0 0 1 .23.71L7.531 6.82l.455 2.65a.417.417 0 0 1-.605.44L5 8.655 2.619 9.908a.417.417 0 0 1-.605-.439l.455-2.65L.543 4.942a.417.417 0 0 1 .23-.71l2.663-.39 1.19-2.412A.417.417 0 0 1 5 1.198Zm0 1.358-.914 1.851a.417.417 0 0 1-.313.228l-2.044.3 1.478 1.44a.417.417 0 0 1 .12.368l-.349 2.035 1.828-.961a.417.417 0 0 1 .388 0l1.828.96-.35-2.034a.417.417 0 0 1 .12-.368l1.48-1.44-2.045-.3a.417.417 0 0 1-.313-.228L5 2.556Z" fill="currentColor"></path></svg><span class="ml-1">Star</span></div><div class="p-1 px-2"></div></div></a></div></div><ul class="hidden desktop:flex items-center"><li class="pr-6 border-r navitem"><a href="/">Doc Home</a></li><li class="px-6 border-r navitem"><a class="text-brand-cyan active" href="/api/">API</a></li><li class="px-6 border-r navitem"><div class="group relative"><div class="cursor-pointer hover:text-brand-cyan p-[6px]">Resources</div><div class="opacity-0 invisible -translate-y-2.5 dropdown-transition flex absolute min-w-[10rem] shadow-lg border rounded-sm bg-grey-0 p-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 z-10 top-[2.5rem]"><ul class="space-y-2 w-full"><li><a class="block px-4 py-[2px] whitespace-nowrap" href="/blog">Blogs</a></li><li><a class="block px-4 py-[2px] whitespace-nowrap" href="/newsletter">Newsletters</a></li><li><a class="block px-4 py-[2px] whitespace-nowrap" href="/user-stories">User Stories</a></li><li><a class="block px-4 py-[2px] whitespace-nowrap" href="/tgc01/">Taichi Graphics Course</a></li></ul></div></div></li><li class="px-6 border-r"><div class="group relative"><div class="cursor-pointer hover:text-brand-cyan p-[6px]">Community</div><div class="opacity-0 invisible -translate-y-2.5 dropdown-transition flex absolute min-w-[10rem] shadow-lg border rounded-sm bg-grey-0 p-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 z-10 top-[2.5rem]"><ul class="space-y-2 w-full"><li><a href="https://github.com/taichi-dev/taichi/discussions" target="_blank" rel="noopener noreferrer" class="block px-4 py-[2px] whitespace-nowrap">Global Forum</a></li><li><a href="https://forum.taichi.graphics/" target="_blank" rel="noopener noreferrer" class="block px-4 py-[2px] whitespace-nowrap">中文论坛</a></li><li><a href="https://discord.gg/f25GRdXRfg" target="_blank" rel="noopener noreferrer" class="block px-4 py-[2px] whitespace-nowrap">Discord</a></li><li><div class="block px-4 py-[2px] whitespace-nowrap relative cursor-pointer hover:text-brand-cyan"><div>Wechat</div><div class="absolute hidden"></div></div></li></ul></div></div></li><li class="ml-6"><div class="group relative"><div class="flex cursor-pointer items-center justify-between bg-grey-1 border rounded-sm py-[6px] rounded-full px-3"><span class="mr-3">v1.6.0</span><svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-brand-cyan"><path d="M5.866 7.5a1 1 0 0 1-1.732 0L.67 1.5A1 1 0 0 1 1.536 0h6.928a1 1 0 0 1 .866 1.5l-3.464 6Z" fill="currentColor"></path></svg></div><div class="opacity-0 invisible -translate-y-2.5 dropdown-transition flex absolute min-w-[10rem] shadow-lg border rounded-sm bg-grey-0 p-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 z-10 top-[2.5rem]"><ul class="space-y-2 w-full"><li><a class="block px-4 py-[2px] whitespace-nowrap" href="/api/master/taichi/math/">develop</a></li><li class="text-brand-cyan bg-grey-2 active"><a class="block px-4 py-[2px] whitespace-nowrap" href="/api/taichi/math/">v1.6.0</a></li><li><a class="block px-4 py-[2px] whitespace-nowrap" href="/api/v1.5.0/taichi/math/">v1.5.0</a></li></ul></div></div></li><li class="ml-6"><div class="group relative"><div class="flex cursor-pointer items-center justify-between bg-grey-1 border rounded-sm py-[6px] rounded-full px-3"><span class="mr-3">English</span><svg width="10" height="8" viewBox="0 0 10 8" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-brand-cyan"><path d="M5.866 7.5a1 1 0 0 1-1.732 0L.67 1.5A1 1 0 0 1 1.536 0h6.928a1 1 0 0 1 .866 1.5l-3.464 6Z" fill="currentColor"></path></svg></div><div class="opacity-0 invisible -translate-y-2.5 dropdown-transition flex absolute min-w-[10rem] shadow-lg border rounded-sm bg-grey-0 p-1 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 z-10 top-[2.5rem]"><ul class="space-y-2 w-full"><li class="text-brand-cyan bg-grey-2 active"><a class="block px-4 py-[2px] whitespace-nowrap" href="https://docs.taichi-lang.org">English</a></li><li><a class="block px-4 py-[2px] whitespace-nowrap" href="https://docs.taichi-lang.cn">简体中文</a></li><li><a class="block px-4 py-[2px] whitespace-nowrap" href="https://docs.taichi-lang.org/fr-FR">Français (France)</a></li></ul></div></div></li><li class="ml-6"><div class="toggle_NVk2 toggleChecked_jk2C toggleDisabled_YS8j"><div class="toggleTrack_wkO5" role="button" tabindex="-1"><div class="toggleTrackThumb_QM_J dark:bg-yellow-main bg-brand-cyan"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="hidden dark:block"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.06 1.882a.75.75 0 0 1-.05.814 4.5 4.5 0 0 0 6.294 6.293.75.75 0 0 1 1.196.603v.158a.723.723 0 0 1-.003.069c-.134 1.442-.68 2.634-1.535 3.74A7.5 7.5 0 1 1 8.338 1.503a.75.75 0 0 1 .723.379ZM6.988 3.329a6 6 0 1 0 6.788 9.312c.413-.534.726-1.07.935-1.643A6 6 0 0 1 6.987 3.33Z" fill="#090C0D"></path></svg><svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" class="dark:hidden"><path fill-rule="evenodd" clip-rule="evenodd" d="M9 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4.5 9a4.5 4.5 0 1 1 9 0 4.5 4.5 0 0 1-9 0ZM9 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 1 1-1.5 0V.75A.75.75 0 0 1 9 0ZM9 15a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 9 15ZM2.635 2.635a.75.75 0 0 1 1.06 0L4.76 3.7A.75.75 0 1 1 3.7 4.76L2.635 3.695a.75.75 0 0 1 0-1.06ZM13.24 13.24a.75.75 0 0 1 1.06 0l1.065 1.065a.75.75 0 0 1-1.06 1.06L13.24 14.3a.75.75 0 0 1 0-1.06ZM0 9a.75.75 0 0 1 .75-.75h1.5a.75.75 0 1 1 0 1.5H.75A.75.75 0 0 1 0 9ZM15 9a.75.75 0 0 1 .75-.75h1.5a.75.75 0 0 1 0 1.5h-1.5A.75.75 0 0 1 15 9ZM4.76 13.24a.75.75 0 0 1 0 1.06l-1.065 1.065a.75.75 0 0 1-1.06-1.06L3.7 13.24a.75.75 0 0 1 1.06 0ZM15.365 2.635a.75.75 0 0 1 0 1.06L14.3 4.76a.75.75 0 1 1-1.06-1.06l1.065-1.065a.75.75 0 0 1 1.06 0Z" fill="#fff"></path></svg></div></div><input type="checkbox" checked="" class="toggleScreenReader_pt96" aria-label="Switch between dark and light mode"></div></li></ul><div class="inline-block desktop:hidden cursor-pointer"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.5 10h15M2.5 5h15M2.5 15h15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div class="main-wrapper docs-wrapper docs-doc-page"><div class="flex max-w-[1660px] mx-auto w-full"><div class="docPage_Fzb2"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_AfkZ" type="button"></button><aside class="theme-doc-sidebar-container docSidebarContainer_S_aJ"><div class="pt-20 max-h-screen h-full sticky top-0 relative z-20 w-full bg-grey-1"><div class="py-6 h-full flex flex-col overflow-hidden"><div class="px-5 desktop:pr-7"><div><button type="button" class="bg-grey-0 border border-grey-3 rounded-sm px-4 h-10 items-center flex justify-between w-full" aria-label="Search"><span>Search</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M4 11a7 7 0 1 1 12.041 4.857 1.005 1.005 0 0 0-.184.184A7 7 0 0 1 4 11Zm12.618 7.032a9 9 0 1 1 1.414-1.414l3.675 3.675a1 1 0 1 1-1.414 1.414l-3.675-3.675Z" fill="#141E1F"></path></svg></button></div></div><div class="pt-6 px-5 desktop:pr-7 flex-1 overflow-auto"><ul class="space-y-2 select-none overflow-hidden"><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/">taichi: The main taichi module</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/ad/">taichi.ad: Taichi Autodiff system</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/aot/">taichi.aot: Taichi AOT system</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/linalg/">taichi.linalg: Taichi Linear algebra library</a></div></li><li class="text-h5 bg-grey-2"><div class="flex justify-between items-center pr-2 bg-brand-cyan text-white border-l-4 border-brand-cyan-dark rounded-l-sm"><a class="flex-1 cursor-pointer px-3 py-2 hover:text-white" href="/api/taichi/math/">taichi.math: Taichi math library</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/profiler/">taichi.profiler: Taichi profiler tools</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/tools/">taichi.tools: Miscellaneous tools shipped with Taichi</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/types/">taichi.types: Taichi types</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/types/quant/">taichi.types.quant: Taichi quantized types</a></div></li><li class="text-h5"><div class="flex justify-between items-center pr-2"><a class="flex-1 cursor-pointer px-3 py-2" href="/api/taichi/ui/">taichi.ui: Taichi UI components (GUI and GGUI)</a></div></li></ul></div></div><div class="absolute top-20 desktop:flex hidden right-0"><div class="bg-grey-3 mt-6 rounded-l-lg w-6 h-10 cursor-pointer flex items-center justify-center"><svg width="14" height="12" viewBox="0 0 14 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 11 1 6l5-5M13 11 8 6l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></div></div></aside><main class="docMainContainer_SYaq"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_nKwb"><div class="docItemContainer_ZXO_"><article><div class="tocCollapsible_jdIR theme-doc-toc-mobile tocMobile_U8k5"><button type="button" class="clean-btn tocCollapsibleButton_Fzxq">On this page</button></div><div class="autoapi-container markdown"><div style="width:100%;padding-left:15px;padding-right:15px">
+              
+              <div>
+                
+  <section id="module-taichi.math">
+<span id="taichi-math"></span><h1><a class="reference internal" href="#module-taichi.math" title="taichi.math"><code class="xref py py-mod docutils literal notranslate"><span class="pre">taichi.math</span></code></a><a class="headerlink" href="#module-taichi.math" title="Permalink to this heading">#</a></h1>
+<p>Taichi math module.</p>
+<p>The math module supports glsl-style vectors, matrices and functions.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.acos">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">acos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.acos" title="Permalink to this definition">#</a></dt>
+<dd><p>Trigonometric inverse cosine, element-wise.</p>
+<p>The inverse of <cite>cos</cite> so that, if <cite>y = cos(x)</cite>, then <cite>x = acos(y)</cite>.</p>
+<p>For input <cite>x</cite> not in the domain <cite>[-1, 1]</cite>, this function returns <cite>nan</cite> if         it&#x2019;s called in taichi scope, or raises exception if it&#x2019;s called in python scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; A scalar or a matrix with elements in [-1, 1].</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inverse cosine of each element in <cite>x</cite>, in radians and in the closed             interval <cite>[0, pi]</cite>. This is a scalar if <cite>x</cite> is a scalar.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; from math import pi
+&gt;&gt;&gt; ti.acos(ti.Matrix([-1.0, 0.0, 1.0])) * 180 / pi
+[180., 90., 0.]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.asin">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">asin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.asin" title="Permalink to this definition">#</a></dt>
+<dd><p>Trigonometric inverse sine, element-wise.</p>
+<p>The inverse of <cite>sin</cite> so that, if <cite>y = sin(x)</cite>, then <cite>x = asin(y)</cite>.</p>
+<p>For input <cite>x</cite> not in the domain <cite>[-1, 1]</cite>, this function returns <cite>nan</cite> if         it&#x2019;s called in taichi scope, or raises exception if it&#x2019;s called in python scope.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; A scalar or a matrix with elements in [-1, 1].</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The inverse sine of each element in <cite>x</cite>, in radians and in the closed             interval <cite>[-pi/2, pi/2]</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; from math import pi
+&gt;&gt;&gt; ti.asin(ti.Matrix([-1.0, 0.0, 1.0])) * 180 / pi
+[-90., 0., 90.]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.atan2">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">atan2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.atan2" title="Permalink to this definition">#</a></dt>
+<dd><p>Element-wise arc tangent of <cite>x1/x2</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x1</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; y-coordinates.</p></li>
+<li><p><strong>x2</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; x-coordinates.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Angles in radians, in the range <cite>[-pi, pi]</cite>.
+This is a scalar if both <cite>x1</cite> and <cite>x2</cite> are scalars.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; from math import pi
+&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Matrix([-1.0, 1.0, -1.0, 1.0])
+&gt;&gt;&gt;     y = ti.Matrix([-1.0, -1.0, 1.0, 1.0])
+&gt;&gt;&gt;     z = ti.atan2(y, x) * 180 / pi
+&gt;&gt;&gt;     print(z)
+&gt;&gt;&gt;
+&gt;&gt;&gt; test()
+[-135.0, -45.0, 135.0, 45.0]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cconj">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cconj</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cconj" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the complex conjugate of a 2d vector.</p>
+<p>If <cite>z=(x, y)</cite> then the conjugate of <cite>z</cite> is <cite>(x, -y)</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>z</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The input.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The complex conjugate of <cite>z</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cdiv">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cdiv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cdiv" title="Permalink to this definition">#</a></dt>
+<dd><p>Performs complex division between two 2d vectors.</p>
+<p>This is equivalent to the division in the complex number field
+when <cite>z1</cite> and <cite>z2</cite> are treated as complex numbers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>z1</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The first input.</p></li>
+<li><p><strong>z2</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The second input.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z1 = ti.math.vec2(1, 1)
+&gt;&gt;&gt;     z2 = ti.math.vec2(0, 1)
+&gt;&gt;&gt;     ti.math.cdiv(z1, z2)  # [1, -1]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the complex division of <cite>z1 / z2</cite>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.ceil">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">ceil</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.ceil" title="Permalink to this definition">#</a></dt>
+<dd><p>Return the ceiling of the input, element-wise.</p>
+<p>The ceil of the scalar <cite>x</cite> is the smallest integer <cite>k</cite>, such that <cite>k &gt;= x</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Input scalar or matrix.</p></li>
+<li><p><strong>dtype</strong> &#x2013; (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>): the returned type, default to <cite>None</cite>. If             set to <cite>None</cite> the retuned value will have the same type with <cite>x</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The ceiling of each element in <cite>x</cite>, with return value type <cite>dtype</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Matrix([3.14, -1.5])
+&gt;&gt;&gt;     y = ti.ceil(x)
+&gt;&gt;&gt;     print(y)  # [4.0, -1.0]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cexp">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cexp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cexp" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the complex exponential <span class="math notranslate nohighlight">\(e^z\)</span>.</p>
+<p><cite>z</cite> is a 2d vector treated as a complex number.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>z</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The exponent.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z = ti.math.vec2(1, 1)
+&gt;&gt;&gt;     w = ti.math.cexp(z)  # [1.468694, 2.287355]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The power <span class="math notranslate nohighlight">\(exp(z)\)</span></p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cinv">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cinv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cinv" title="Permalink to this definition">#</a></dt>
+<dd><p>Computes the reciprocal of a complex <cite>z</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>z</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The input.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z = ti.math.vec2(1, 1)
+&gt;&gt;&gt;     w = ti.math.cinv(z)  # [0.5, -0.5]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The reciprocal of <cite>z</cite>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.clamp">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">clamp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmin</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xmax</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.clamp" title="Permalink to this definition">#</a></dt>
+<dd><p>Constrain a value to lie between two further values, element-wise.
+The returned value is computed as <cite>min(max(x, xmin), xmax)</cite>.</p>
+<p>The arguments can be scalars or <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>,
+as long as they can be broadcasted to a common shape.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the value to constrain.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the lower end of the range into which to constrain <cite>x</cite>.</p></li>
+<li><p><strong>a</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the upper end of the range into which to constrain <cite>x</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The value of <cite>x</cite> constrained to the range <cite>xmin</cite> to <cite>xmax</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; v = ti.Vector([0, 0.5, 1.0, 1.5])
+&gt;&gt;&gt; ti.math.clamp(v, 0.5, 1.0)
+[0.500000, 0.500000, 1.000000, 1.000000]
+&gt;&gt;&gt; x = ti.Matrix([[0, 1], [-2, 2]], ti.f32)
+&gt;&gt;&gt; y = ti.Matrix([[1, 2], [1, 2]], ti.f32)
+&gt;&gt;&gt; ti.math.clamp(x, 0.5, y)
+[[0.500000, 1.000000], [0.500000, 2.000000]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.clog">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">clog</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.clog" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the complex logarithm of <cite>z</cite>, so that if <span class="math notranslate nohighlight">\(e^w = z\)</span>,
+then <span class="math notranslate nohighlight">\(log(z) = w\)</span>.</p>
+<p><cite>z</cite> is a 2d vector treated as a complex number. The argument of <span class="math notranslate nohighlight">\(w\)</span>
+lies in the range (-pi, pi].</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>z</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The input.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z = ti.math.vec2(1, 1)
+&gt;&gt;&gt;     w = ti.math.clog(z)  # [0.346574, 0.785398]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The logarithm of <cite>z</cite>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cmul">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cmul</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cmul" title="Permalink to this definition">#</a></dt>
+<dd><p>Performs complex multiplication between two 2d vectors.</p>
+<p>This is equivalent to the multiplication in the complex number field
+when <cite>z1</cite> and <cite>z2</cite> are treated as complex numbers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>z1</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The first input.</p></li>
+<li><p><strong>z2</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The second input.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z1 = ti.math.vec2(1, 1)
+&gt;&gt;&gt;     z2 = ti.math.vec2(0, 1)
+&gt;&gt;&gt;     ti.math.cmul(z1, z2)  # [-1, 1]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>the complex multiplication <cite>z1 * z2</cite>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cos">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cos" title="Permalink to this definition">#</a></dt>
+<dd><p>Trigonometric cosine, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Angle, in radians.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The cosine of each element of <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; from math import pi
+&gt;&gt;&gt; x = ti.Matrix([-pi, 0, pi/2.])
+&gt;&gt;&gt; ti.cos(x)
+[-1., 1., 0.]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cpow">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cpow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cpow" title="Permalink to this definition">#</a></dt>
+<dd><p>Computes the power of a complex <cite>z</cite>: <span class="math notranslate nohighlight">\(z^a\)</span>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>z</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The base.</p></li>
+<li><p><strong>a</strong> (<em>float</em>) &#x2013; The exponent.</p></li>
+</ul>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z = ti.math.vec2(1, 1)
+&gt;&gt;&gt;     w = ti.math.cpow(z)  # [-2, 2]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The power <span class="math notranslate nohighlight">\(z^a\)</span>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.cross">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">cross</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.cross" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the cross product of two vectors.</p>
+<p>The two input vectors must have the same dimension <span class="math notranslate nohighlight">\(d &lt;= 3\)</span>.</p>
+<p>This function calls the <cite>cross</cite> method of <a class="reference internal" href="../#taichi.Vector" title="taichi.Vector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Vector</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The first input vector.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The second input vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The cross product of two vectors.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1., 0., 0.])
+&gt;&gt;&gt; y = ti.Vector([0., 1., 0.])
+&gt;&gt;&gt; ti.math.cross(x, y)
+[0.000000, 0.000000, 1.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.csqrt">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">csqrt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">z</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.csqrt" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the complex square root of a 2d vector <cite>z</cite>, so that
+if <cite>w^2=z</cite>, then <cite>w = csqrt(z)</cite>.</p>
+<p>Among the two square roots of <cite>z</cite>, if their real parts are non-zero,
+the one with positive real part is returned. If both their real parts
+are zero, the one with non-negative imaginary part is returned.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>z</strong> (<a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a>) &#x2013; The input.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     z = ti.math.vec2(-1, 0)
+&gt;&gt;&gt;     w = ti.math.csqrt(z)  # [0, 1]
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The complex square root.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#taichi.math.vec2" title="taichi.math.vec2"><code class="xref py py-class docutils literal notranslate"><span class="pre">vec2</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.degrees">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">degrees</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.degrees" title="Permalink to this definition">#</a></dt>
+<dd><p>Convert <cite>x</cite> in radians to degrees, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The input angle in radians.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>angle in degrees.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([-pi/2, pi/2])
+&gt;&gt;&gt; ti.math.degrees(x)
+[-90.000000, 90.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.determinant">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">determinant</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.determinant" title="Permalink to this definition">#</a></dt>
+<dd><p>Alias for <a class="reference internal" href="../#taichi.Matrix.determinant" title="taichi.Matrix.determinant"><code class="xref py py-func docutils literal notranslate"><span class="pre">taichi.Matrix.determinant()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.distance">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.distance" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the distance between two points.</p>
+<p>This function is equivalent to the <cite>distance</cite> function is GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The first input point.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The second input point.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The distance between the two points.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([0, 0, 0])
+&gt;&gt;&gt; y = ti.Vector([1, 1, 1])
+&gt;&gt;&gt; ti.math.distance(x, y)
+1.732051
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.dot">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">dot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.dot" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the dot product of two vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The first input vector.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The second input vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The dot product of two vectors.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1., 1., 0.])
+&gt;&gt;&gt; y = ti.Vector([0., 1., 1.])
+&gt;&gt;&gt; ti.math.dot(x, y)
+1.000000
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.exp">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">exp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.exp" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute the exponential of all elements in <cite>x</cite>, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Input scalar or matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Element-wise exponential of <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Matrix([-1.0, 0.0, 1.0])
+&gt;&gt;&gt;     y = ti.exp(x)
+&gt;&gt;&gt;     print(y)
+&gt;&gt;&gt;
+&gt;&gt;&gt; test()
+[0.367879, 1.000000, 2.718282]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.eye">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">eye</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">template()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.eye" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the nxn identity matrix.</p>
+<p>Alias for <a class="reference internal" href="../#taichi.Matrix.identity" title="taichi.Matrix.identity"><code class="xref py py-func docutils literal notranslate"><span class="pre">identity()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.floor">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">floor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.floor" title="Permalink to this definition">#</a></dt>
+<dd><p>Return the floor of the input, element-wise.
+The floor of the scalar <cite>x</cite> is the largest integer <cite>k</cite>, such that <cite>k &lt;= x</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Input scalar or matrix.</p></li>
+<li><p><strong>dtype</strong> &#x2013; (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>): the returned type, default to <cite>None</cite>. If             set to <cite>None</cite> the retuned value will have the same type with <cite>x</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The floor of each element in <cite>x</cite>, with return value type <cite>dtype</cite>.</p>
+</dd>
+</dl>
+<dl>
+<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nd">@ti</span><span class="o">.</span><span class="n">kernel</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">test</span><span class="p">():</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">x</span> <span class="o">=</span> <span class="n">ti</span><span class="o">.</span><span class="n">Matrix</span><span class="p">([</span><span class="o">-</span><span class="mf">1.1</span><span class="p">,</span> <span class="mf">2.2</span><span class="p">,</span> <span class="mf">3.</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">y</span> <span class="o">=</span> <span class="n">ti</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">ti</span><span class="o">.</span><span class="n">f64</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="nb">print</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>  <span class="c1"># [-2.000000000000, 2.000000000000, 3.000000000000]</span>
+</pre></div>
+</div>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.fract">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">fract</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.fract" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute the fractional part of the argument, element-wise.
+It&#x2019;s equivalent to <cite>x - ti.floor(x)</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The
+input value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The fractional part of <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([-1.2, -0.7, 0.3, 1.2])
+&gt;&gt;&gt; ti.math.fract(x)
+[0.800000, 0.300000, 0.300000, 0.200000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.inverse">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">inverse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mat</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.inverse" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the inverse of a matrix.</p>
+<p>This function is equivalent to the <cite>inverse</cite> function in GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>mat</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">taichi.Matrix</span></code></a>) &#x2013; The matrix of which to take the inverse.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Inverse of the input matrix.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; m = ti.math.mat3([(1, 1, 0), (0, 1, 1), (0, 0, 1)])
+&gt;&gt;&gt; ti.math.inverse(m)
+[[1.000000, -1.000000, 1.000000],
+ [0.000000, 1.000000, -1.000000],
+ [0.000000, 0.000000, 1.000000]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.isinf">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">isinf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.isinf" title="Permalink to this definition">#</a></dt>
+<dd><p>Determines whether the parameter is positive or negative infinity, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">taichi.Matrix</span></code></a>) &#x2013; The input.</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">ti</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">vec4</span><span class="p">(</span><span class="n">inf</span><span class="p">,</span> <span class="o">-</span><span class="n">inf</span><span class="p">,</span> <span class="n">nan</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ti</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">isinf</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="go">[1, 1, 0, 0]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>For each element i of the result, returns 1 if x[i] is posititve or negative floating point infinity and 0 otherwise.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.isnan">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">isnan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.isnan" title="Permalink to this definition">#</a></dt>
+<dd><p>Determines whether the parameter is a number, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">taichi.Matrix</span></code></a>) &#x2013; The input.</p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">ti</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">vec4</span><span class="p">(</span><span class="n">nan</span><span class="p">,</span> <span class="o">-</span><span class="n">nan</span><span class="p">,</span> <span class="n">inf</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ti</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">isnan</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="go">[1, 1, 0, 0]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>For each element i of the result, returns 1 if x[i] is posititve or negative floating point NaN (Not a Number) and 0 otherwise.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.ivec2">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">ivec2</span></span><a class="headerlink" href="#taichi.math.ivec2" title="Permalink to this definition">#</a></dt>
+<dd><p>2D signed int vector type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.ivec3">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">ivec3</span></span><a class="headerlink" href="#taichi.math.ivec3" title="Permalink to this definition">#</a></dt>
+<dd><p>3D signed int vector type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.ivec4">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">ivec4</span></span><a class="headerlink" href="#taichi.math.ivec4" title="Permalink to this definition">#</a></dt>
+<dd><p>3D signed int vector type.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.length">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">length</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.length" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the length of a vector.</p>
+<p>This function is equivalent to the <cite>length</cite> function in GLSL.
+:param x: The vector of which to calculate the length.
+:type x: <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a></p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The Euclidean norm of the vector.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1, 1, 1])
+&gt;&gt;&gt; ti.math.length(x)
+1.732051
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.log">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">log</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.log" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute the natural logarithm, element-wise.</p>
+<p>The natural logarithm <cite>log</cite> is the inverse of the exponential function,
+so that <cite>log(exp(x)) = x</cite>. The natural logarithm is logarithm in base <cite>e</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Input scalar or matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The natural logarithm of <cite>x</cite>, element-wise.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Vector([-1.0, 0.0, 1.0])
+&gt;&gt;&gt;     y = ti.log(x)
+&gt;&gt;&gt;     print(y)
+&gt;&gt;&gt;
+&gt;&gt;&gt; test()
+[-nan, -inf, 0.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.log2">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">log2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.log2" title="Permalink to this definition">#</a></dt>
+<dd><p>Return the base 2 logarithm of <cite>x</cite>, so that if <span class="math notranslate nohighlight">\(2^y=x\)</span>,
+then <span class="math notranslate nohighlight">\(y=\log2(x)\)</span>.</p>
+<p>This is equivalent to the <cite>log2</cite> function is GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The input value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The base 2 logarithm of <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1., 2., 3.])
+&gt;&gt;&gt; ti.math.log2(x)
+[0.000000, 1.000000, 1.584962]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.mat2">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">mat2</span></span><a class="headerlink" href="#taichi.math.mat2" title="Permalink to this definition">#</a></dt>
+<dd><p>2x2 floating matrix type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.mat3">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">mat3</span></span><a class="headerlink" href="#taichi.math.mat3" title="Permalink to this definition">#</a></dt>
+<dd><p>3x3 floating matrix type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.mat4">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">mat4</span></span><a class="headerlink" href="#taichi.math.mat4" title="Permalink to this definition">#</a></dt>
+<dd><p>4x4 floating matrix type.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.max">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">max</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.max" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute the maximum of the arguments, element-wise.</p>
+<p>This function takes no effect on a single argument, even it&#x2019;s array-like.
+When there are both scalar and matrix arguments in <cite>args</cite>, the matrices
+must have the same shape, and scalars will be broadcasted to the same shape as the matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> &#x2013; (List[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]):             The input.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Maximum of the inputs.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def foo():
+&gt;&gt;&gt;     x = ti.Vector([0, 1, 2])
+&gt;&gt;&gt;     y = ti.Vector([3, 4, 5])
+&gt;&gt;&gt;     z = ti.max(x, y, 4)
+&gt;&gt;&gt;     print(z)  # [4, 4, 5]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.min">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">min</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.min" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute the minimum of the arguments, element-wise.</p>
+<p>This function takes no effect on a single argument, even it&#x2019;s array-like.
+When there are both scalar and matrix arguments in <cite>args</cite>, the matrices
+must have the same shape, and scalars will be broadcasted to the same shape as the matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>args</strong> &#x2013; (List[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]):             The input.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Minimum of the inputs.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def foo():
+&gt;&gt;&gt;     x = ti.Vector([0, 1, 2])
+&gt;&gt;&gt;     y = ti.Vector([3, 4, 5])
+&gt;&gt;&gt;     z = ti.min(x, y, 1)
+&gt;&gt;&gt;     print(z)  # [0, 1, 1]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.mix">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">mix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.mix" title="Permalink to this definition">#</a></dt>
+<dd><p>Performs a linear interpolation between <cite>x</cite> and <cite>y</cite> using
+<cite>a</cite> to weight between them. The return value is computed as
+<cite>x * (1 - a) + a * y</cite>.</p>
+<p>The arguments can be scalars or <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>,
+as long as the operation can be performed.</p>
+<p>This function is similar to the <cite>mix</cite> function in GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the start of the range in which to interpolate.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the end of the range in which to interpolate.</p></li>
+<li><p><strong>a</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the weight to use to interpolate between x and y.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p></p><dl class="simple">
+<dt>The linear</dt><dd><p>interpolation of <cite>x</cite> and <cite>y</cite> by weight <cite>a</cite>.</p>
+</dd>
+</dl>
+<p></p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>(<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>)</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1, 1, 1])
+&gt;&gt;&gt; y = ti.Vector([2, 2, 2])
+&gt;&gt;&gt; a = ti.Vector([1, 0, 0])
+&gt;&gt;&gt; ti.math.mix(x, y, a)
+[2.000000, 1.000000, 1.000000]
+&gt;&gt;&gt; x = ti.Matrix([[1, 2], [2, 3]], ti.f32)
+&gt;&gt;&gt; y = ti.Matrix([[3, 5], [4, 5]], ti.f32)
+&gt;&gt;&gt; a = 0.5
+&gt;&gt;&gt; ti.math.mix(x, y, a)
+[[2.000000, 3.500000], [3.000000, 4.000000]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.mod">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">mod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.mod" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute value of one parameter modulo another, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The first input.</p></li>
+<li><p><strong>y</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The second input.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the value of <cite>x</cite> modulo <cite>y</cite>. This is computed as <cite>x - y * floor(x/y)</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([-0.5, 0.5, 1.])
+&gt;&gt;&gt; y = 1.0
+&gt;&gt;&gt; ti.math.mod(x, y)
+[0.500000, 0.500000, 0.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.normalize">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">normalize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">v</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.normalize" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculates the unit vector in the same direction as the
+original vector <cite>v</cite>.</p>
+<p>It&#x2019;s equivalent to the <cite>normalize</cite> function is GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The vector to normalize.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The normalized vector <span class="math notranslate nohighlight">\(v/|v|\)</span>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; v = ti.Vector([1, 2, 3])
+&gt;&gt;&gt; ti.math.normalize(v)
+[0.267261, 0.534522, 0.801784]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.popcnt">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">popcnt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.popcnt" title="Permalink to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.pow">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">pow</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.pow" title="Permalink to this definition">#</a></dt>
+<dd><p>First array elements raised to second array elements <span class="math notranslate nohighlight">\({base}^{exponent}\)</span>, element-wise.</p>
+<p>The result type of two scalar operands is determined as follows:
+- If the exponent is an integral value, then the result type takes the type of the base.
+- Otherwise, the result type follows</p>
+<blockquote>
+<div><p>[Implicit type casting in binary operations](<a class="reference external" href="https://docs.taichi-lang.org/docs/type#implicit-type-casting-in-binary-operations">https://docs.taichi-lang.org/docs/type#implicit-type-casting-in-binary-operations</a>).</p>
+</div></blockquote>
+<p>With the above rules, an integral value raised to a negative integral value cannot have a
+feasible type. Therefore, an exception will be raised if debug mode or optimization passes
+are on; otherwise 1 will be returned.</p>
+<p>In the following situations, the result is undefined:
+- A negative value raised to a non-integral value.
+- A zero value raised to a non-positive value.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>base</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; The bases.</p></li>
+<li><p><strong>exponent</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; The exponents.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><cite>base</cite> raised to <cite>exponent</cite>. This is a scalar if both <cite>base</cite> and <cite>exponent</cite> are scalars.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Matrix([-2.0, 2.0])
+&gt;&gt;&gt;     y = -3
+&gt;&gt;&gt;     z = ti.pow(x, y)
+&gt;&gt;&gt;     print(z)
+&gt;&gt;&gt;
+&gt;&gt;&gt; test()
+[-0.125000, 0.125000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.radians">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">radians</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.radians" title="Permalink to this definition">#</a></dt>
+<dd><p>Convert <cite>x</cite> in degrees to radians, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The input angle in degrees.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>angle in radians.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([-90., 45., 90.])
+&gt;&gt;&gt; ti.math.radians(x) / pi
+[-0.500000, 0.250000, 0.500000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.reflect">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">reflect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.reflect" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the reflection direction for an incident vector.</p>
+<p>For a given incident vector <cite>x</cite> and surface normal <cite>n</cite> this
+function returns the reflection direction calculated as
+<span class="math notranslate nohighlight">\(x - 2.0 * dot(x, n) * n\)</span>.</p>
+<p>This is equivalent to the <cite>reflect</cite> function is GLSL.</p>
+<p><cite>n</cite> should be normalized in order to achieve the desired result.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The incident vector.</p></li>
+<li><p><strong>n</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The normal vector.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The reflected vector.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1., 2., 3.])
+&gt;&gt;&gt; n = ti.Vector([0., 1., 0.])
+&gt;&gt;&gt; ti.math.reflect(x, n)
+[1.000000, -2.000000, 3.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.refract">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">refract</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eta</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.refract" title="Permalink to this definition">#</a></dt>
+<dd><p>Calculate the refraction direction for an incident vector.</p>
+<p>This function is equivalent to the <cite>refract</cite> function in GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The incident vector.</p></li>
+<li><p><strong>n</strong> (<a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The normal vector.</p></li>
+<li><p><strong>eta</strong> (<em>float</em>) &#x2013; The ratio of indices of refraction.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The refraction direction vector.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a></p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([1., 1., 1.])
+&gt;&gt;&gt; y = ti.Vector([0, 1., 0])
+&gt;&gt;&gt; ti.math.refract(x, y, 2.0)
+[2.000000, -1.000000, 2.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.rot_by_axis">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">rot_by_axis</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ang</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.rot_by_axis" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the 4x4 matrix representation of a 3d rotation with given axis <cite>axis</cite> and angle <cite>ang</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>axis</strong> (<em>vec3</em>) &#x2013; rotation axis</p></li>
+<li><p><strong>ang</strong> (<em>float</em>) &#x2013; angle in radians unit</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>rotation matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.mat4" title="taichi.math.mat4"><code class="xref py py-class docutils literal notranslate"><span class="pre">mat4</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.rot_yaw_pitch_roll">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">rot_yaw_pitch_roll</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">yaw</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pitch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">roll</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.rot_yaw_pitch_roll" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns a 4x4 homogeneous rotation matrix representing the 3d rotation with Euler angles (rotate with Y axis first, X axis second, Z axis third).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>yaw</strong> (<em>float</em>) &#x2013; yaw angle in radians unit</p></li>
+<li><p><strong>pitch</strong> (<em>float</em>) &#x2013; pitch angle in radians unit</p></li>
+<li><p><strong>roll</strong> (<em>float</em>) &#x2013; roll angle in radians unit</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>rotation matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.mat4" title="taichi.math.mat4"><code class="xref py py-class docutils literal notranslate"><span class="pre">mat4</span></code></a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.rotation2d">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">rotation2d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ang</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.rotation2d" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the matrix representation of a 2d counter-clockwise rotation,
+given the angle of rotation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ang</strong> (<em>float</em>) &#x2013; Angle of rotation in radians.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>2x2 rotation matrix.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.mat2" title="taichi.math.mat2"><code class="xref py py-class docutils literal notranslate"><span class="pre">mat2</span></code></a></p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt;ti.math.rotation2d(ti.math.radians(30))
+[[0.866025, -0.500000], [0.500000, 0.866025]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.rotation3d">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">rotation3d</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ang_x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ang_y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ang_z</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.rotation3d" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns a 4x4 homogeneous rotation matrix representing the 3d rotation with Euler angles (rotate with Y axis first, X axis second, Z axis third).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ang_x</strong> (<em>float</em>) &#x2013; angle in radians unit around X axis</p></li>
+<li><p><strong>ang_y</strong> (<em>float</em>) &#x2013; angle in radians unit around Y axis</p></li>
+<li><p><strong>ang_z</strong> (<em>float</em>) &#x2013; angle in radians unit around Z axis</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>rotation matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.mat4" title="taichi.math.mat4"><code class="xref py py-class docutils literal notranslate"><span class="pre">mat4</span></code></a></p>
+</dd>
+</dl>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ti</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">rotation3d</span><span class="p">(</span><span class="mf">0.52</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.785</span><span class="p">,</span> <span class="mf">1.046</span><span class="p">)</span>
+<span class="go">[[ 0.05048351 -0.61339645 -0.78816002  0.        ]</span>
+<span class="go">[ 0.65833154  0.61388511 -0.4355969   0.        ]</span>
+<span class="go">[ 0.75103329 -0.49688014  0.4348093   0.        ]</span>
+<span class="go">[ 0.          0.          0.          1.        ]]</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.round">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">round</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.round" title="Permalink to this definition">#</a></dt>
+<dd><p>Round to the nearest integer, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; A scalar or a matrix.</p></li>
+<li><p><strong>dtype</strong> &#x2013; (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>): the returned type, default to <cite>None</cite>. If             set to <cite>None</cite> the retuned value will have the same type with <cite>x</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The nearest integer of <cite>x</cite>, with return value type <cite>dtype</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Vector([-1.5, 1.2, 2.7])
+&gt;&gt;&gt;     print(ti.round(x))
+[-2., 1., 3.]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.scale">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">scale</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sz</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.scale" title="Permalink to this definition">#</a></dt>
+<dd><p>Constructs a scale Matrix with shape (4, 4).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sx</strong> (<em>float</em>) &#x2013; scale x.</p></li>
+<li><p><strong>sy</strong> (<em>float</em>) &#x2013; scale y.</p></li>
+<li><p><strong>sz</strong> (<em>float</em>) &#x2013; scale z.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>scale matrix.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.mat4" title="taichi.math.mat4"><code class="xref py py-class docutils literal notranslate"><span class="pre">mat4</span></code></a></p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; ti.math.scale(1, 2, 3)
+[[ 1. 0. 0. 0.]
+ [ 0. 2. 0. 0.]
+ [ 0. 0. 3. 0.]
+ [ 0. 0. 0. 1.]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.sign">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">sign</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.sign" title="Permalink to this definition">#</a></dt>
+<dd><p>Extract the sign of the parameter, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; The
+input value.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>-1.0 if <cite>x</cite> is less than 0.0, 0.0 if <cite>x</cite> is equal to 0.0,
+and +1.0 if <cite>x</cite> is greater than 0.0.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Vector([-1.0, 0.0, 1.0])
+&gt;&gt;&gt; ti.math.sign(x)
+[-1.000000, 0.000000, 1.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.sin">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">sin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.sin" title="Permalink to this definition">#</a></dt>
+<dd><p>Trigonometric sine, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Angle, in radians.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The sine of each element of <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; from math import pi
+&gt;&gt;&gt; x = ti.Matrix([-pi/2., 0, pi/2.])
+&gt;&gt;&gt; ti.sin(x)
+[-1., 0., 1.]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.smoothstep">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">smoothstep</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">edge0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">edge1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.smoothstep" title="Permalink to this definition">#</a></dt>
+<dd><p>Performs smooth Hermite interpolation between 0 and 1 when
+<cite>edge0 &lt; x &lt; edge1</cite>, element-wise.</p>
+<p>The arguments can be scalars or <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>,
+as long as they can be broadcasted to a common shape.</p>
+<p>This function is equivalent to the <cite>smoothstep</cite> in GLSL.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>edge0</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specifies
+the value of the lower edge of the Hermite function.</p></li>
+<li><p><strong>edge1</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specifies
+the value of the upper edge of the Hermite function.</p></li>
+<li><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specifies
+the source value for interpolation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The smoothly interpolated value.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; edge0 = ti.Vector([0, 1, 2])
+&gt;&gt;&gt; edge1 = 1
+&gt;&gt;&gt; x = ti.Vector([0.5, 1.5, 2.5])
+&gt;&gt;&gt; ti.math.smoothstep(edge0, edge1, x)
+[0.500000, 1.000000, 0.000000]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.sqrt">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">sqrt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.sqrt" title="Permalink to this definition">#</a></dt>
+<dd><p>Return the non-negative square-root of a scalar or a matrix,
+element wise. If <cite>x &lt; 0</cite> an exception is raised.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; The scalar or matrix whose square-roots are required.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The square-root <cite>y</cite> so that <cite>y &gt;= 0</cite> and <cite>y^2 = x</cite>. <cite>y</cite> has the same type as <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Matrix([1., 4., 9.])
+&gt;&gt;&gt; y = ti.sqrt(x)
+&gt;&gt;&gt; y
+[1.0, 2.0, 3.0]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.step">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">edge</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.step" title="Permalink to this definition">#</a></dt>
+<dd><p>Generate a step function by comparing two values, element-wise.</p>
+<p><cite>step</cite> generates a step function by comparing <cite>x</cite> to edge.
+For element i of the return value, 0.0 is returned if x[i] &lt; edge[i],
+and 1.0 is returned otherwise.</p>
+<p>The two arguments can be scalars or <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>,
+as long as they can be broadcasted to a common shape.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>edge</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the location of the edge of the step function.</p></li>
+<li><p><strong>x</strong> (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>) &#x2013; Specify
+the value to be used to generate the step function.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The return value is computed as <cite>x &gt;= edge</cite>, with type promoted.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; x = ti.Matrix([[0, 1], [2, 3]], ti.f32)
+&gt;&gt;&gt; y = 1
+&gt;&gt;&gt; ti.math.step(x, y)
+[[1.000000, 1.000000], [0.000000, 0.000000]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.tan">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">tan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.tan" title="Permalink to this definition">#</a></dt>
+<dd><p>Trigonometric tangent function, element-wise.</p>
+<p>Equivalent to <cite>ti.sin(x)/ti.cos(x)</cite> element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Input scalar or matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The tangent values of <cite>x</cite>.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; from math import pi
+&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Matrix([-pi, pi/2, pi])
+&gt;&gt;&gt;     y = ti.tan(x)
+&gt;&gt;&gt;     print(y)
+&gt;&gt;&gt;
+&gt;&gt;&gt; test()
+[-0.0, -22877334.0, 0.0]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.tanh">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">tanh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.tanh" title="Permalink to this definition">#</a></dt>
+<dd><p>Compute the hyperbolic tangent of <cite>x</cite>, element-wise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>x</strong> (Union[<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>, <a class="reference internal" href="../#taichi.Matrix" title="taichi.Matrix"><code class="xref py py-class docutils literal notranslate"><span class="pre">Matrix</span></code></a>]) &#x2013; Input scalar or matrix.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The corresponding hyperbolic tangent values.</p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; @ti.kernel
+&gt;&gt;&gt; def test():
+&gt;&gt;&gt;     x = ti.Matrix([-1.0, 0.0, 1.0])
+&gt;&gt;&gt;     y = ti.tanh(x)
+&gt;&gt;&gt;     print(y)
+&gt;&gt;&gt;
+&gt;&gt;&gt; test()
+[-0.761594, 0.000000, 0.761594]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.translate">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">translate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dz</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.translate" title="Permalink to this definition">#</a></dt>
+<dd><p>Constructs a translation Matrix with shape (4, 4).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dx</strong> (<em>float</em>) &#x2013; delta x.</p></li>
+<li><p><strong>dy</strong> (<em>float</em>) &#x2013; delta y.</p></li>
+<li><p><strong>dz</strong> (<em>float</em>) &#x2013; delta z.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>translation matrix.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#taichi.math.mat4" title="taichi.math.mat4"><code class="xref py py-class docutils literal notranslate"><span class="pre">mat4</span></code></a></p>
+</dd>
+</dl>
+<p>Example:</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; ti.math.translate(1, 2, 3)
+[[ 1. 0. 0. 1.]
+ [ 0. 1. 0. 2.]
+ [ 0. 0. 1. 3.]
+ [ 0. 0. 0. 1.]]
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.uvec2">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">uvec2</span></span><a class="headerlink" href="#taichi.math.uvec2" title="Permalink to this definition">#</a></dt>
+<dd><p>2D unsigned int vector type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.uvec3">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">uvec3</span></span><a class="headerlink" href="#taichi.math.uvec3" title="Permalink to this definition">#</a></dt>
+<dd><p>3D unsigned int vector type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.uvec4">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">uvec4</span></span><a class="headerlink" href="#taichi.math.uvec4" title="Permalink to this definition">#</a></dt>
+<dd><p>4D unsigned int vector type.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="taichi.math.vdir">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">vdir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ang</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#taichi.math.vdir" title="Permalink to this definition">#</a></dt>
+<dd><p>Returns the 2d unit vector with argument equals <cite>ang</cite>.</p>
+<p>x (<a class="reference internal" href="../types/primitive_types/#module-taichi.types.primitive_types" title="taichi.types.primitive_types"><code class="xref py py-mod docutils literal notranslate"><span class="pre">primitive_types</span></code></a>): The input angle in radians.</p>
+<p class="rubric">Example</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ti</span><span class="o">.</span><span class="n">math</span><span class="o">.</span><span class="n">vdir</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="go">[0, 1]</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>a 2d vector with argument equals <cite>ang</cite>.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.vec2">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">vec2</span></span><a class="headerlink" href="#taichi.math.vec2" title="Permalink to this definition">#</a></dt>
+<dd><p>2D floating vector type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.vec3">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">vec3</span></span><a class="headerlink" href="#taichi.math.vec3" title="Permalink to this definition">#</a></dt>
+<dd><p>3D floating vector type.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="taichi.math.vec4">
+<span class="sig-prename descclassname"><span class="pre">taichi.math.</span></span><span class="sig-name descname"><span class="pre">vec4</span></span><a class="headerlink" href="#taichi.math.vec4" title="Permalink to this definition">#</a></dt>
+<dd><p>4D floating vector type.</p>
+</dd></dl>
+
+</section>
+
+
+              </div>
+              
+              
+              <!-- Previous / next buttons -->
+<div class="prev-next-area">
+</div>
+              
+          </div></div></article></div></div><div class="col col--3"><div class="docrightSidebar_PKO1 space-y-5"><div class="border rounded-sm p-3 space-y-1"><div>Was this helpful?</div><div class="flex space-x-1"><div class="rounded-full cursor-pointer w-10 h-10 flex items-center justify-center hover:bg-grey-4 hover:text-grey-0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.086 1.594A1 1 0 0 1 11 1a4 4 0 0 1 4 4v3h4.655a3 3 0 0 1 2.994 3.45l-1.38 9A3.002 3.002 0 0 1 18.275 23H4a3 3 0 0 1-3-3v-7a3 3 0 0 1 3-3h2.35l3.736-8.406ZM8 11.212l3.608-8.117A2 2 0 0 1 13 5v4a1 1 0 0 0 1 1h5.671a1 1 0 0 1 1 1.15l-1.38 9a1 1 0 0 1-1 .85H8v-9.788ZM6 21v-9H4a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h2Z" fill="currentColor"></path></svg></div><div class="rounded-full cursor-pointer h-10 w-10 flex items-center justify-center hover:bg-grey-4 hover:text-grey-0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M20.563 3.316A1.31 1.31 0 0 0 19.687 3h-1.688v9h1.688a1.31 1.31 0 0 0 1.312-1.077V4.077a1.31 1.31 0 0 0-.436-.761ZM16 12.788l-3.608 8.117A1.999 1.999 0 0 1 11 19v-4a1 1 0 0 0-1-1H4.328a1.002 1.002 0 0 1-1-1.15l1.38-9a1 1 0 0 1 1-.85h10.291v9.788ZM19.661 1a3.31 3.31 0 0 1 3.329 2.866c.006.044.01.09.01.134v7c0 .045-.004.09-.01.134A3.31 3.31 0 0 1 19.661 14h-2.012l-3.736 8.406a1 1 0 0 1-.914.594 4 4 0 0 1-4-4v-3H4.344a3 3 0 0 1-2.994-3.45l1.38-9A3.002 3.002 0 0 1 5.724 1h13.937Z" fill="currentColor"></path></svg></div></div></div><div class="tableOfContents_vOnM thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents space-y-1 border-l"><li class="pl-2 m-0 pl-4"><a href="#taichi.math.acos" class="text-caption block table-of-contents__link toc-highlight py-1">acos()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.asin" class="text-caption block table-of-contents__link toc-highlight py-1">asin()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.atan2" class="text-caption block table-of-contents__link toc-highlight py-1">atan2()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cconj" class="text-caption block table-of-contents__link toc-highlight py-1">cconj()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cdiv" class="text-caption block table-of-contents__link toc-highlight py-1">cdiv()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ceil" class="text-caption block table-of-contents__link toc-highlight py-1">ceil()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cexp" class="text-caption block table-of-contents__link toc-highlight py-1">cexp()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cinv" class="text-caption block table-of-contents__link toc-highlight py-1">cinv()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.clamp" class="text-caption block table-of-contents__link toc-highlight py-1">clamp()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.clog" class="text-caption block table-of-contents__link toc-highlight py-1">clog()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cmul" class="text-caption block table-of-contents__link toc-highlight py-1">cmul()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cos" class="text-caption block table-of-contents__link toc-highlight py-1">cos()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cpow" class="text-caption block table-of-contents__link toc-highlight py-1">cpow()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cross" class="text-caption block table-of-contents__link toc-highlight py-1">cross()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.csqrt" class="text-caption block table-of-contents__link toc-highlight py-1">csqrt()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.degrees" class="text-caption block table-of-contents__link toc-highlight py-1">degrees()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.determinant" class="text-caption block table-of-contents__link toc-highlight py-1">determinant()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.distance" class="text-caption block table-of-contents__link toc-highlight py-1">distance()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.dot" class="text-caption block table-of-contents__link toc-highlight py-1">dot()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.exp" class="text-caption block table-of-contents__link toc-highlight py-1">exp()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.eye" class="text-caption block table-of-contents__link toc-highlight py-1">eye()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.floor" class="text-caption block table-of-contents__link toc-highlight py-1">floor()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.fract" class="text-caption block table-of-contents__link toc-highlight py-1">fract()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.inverse" class="text-caption block table-of-contents__link toc-highlight py-1">inverse()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.isinf" class="text-caption block table-of-contents__link toc-highlight py-1">isinf()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.isnan" class="text-caption block table-of-contents__link toc-highlight py-1">isnan()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ivec2" class="text-caption block table-of-contents__link toc-highlight py-1">ivec2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ivec3" class="text-caption block table-of-contents__link toc-highlight py-1">ivec3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ivec4" class="text-caption block table-of-contents__link toc-highlight py-1">ivec4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.length" class="text-caption block table-of-contents__link toc-highlight py-1">length()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.log" class="text-caption block table-of-contents__link toc-highlight py-1">log()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.log2" class="text-caption block table-of-contents__link toc-highlight py-1">log2()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mat2" class="text-caption block table-of-contents__link toc-highlight py-1">mat2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mat3" class="text-caption block table-of-contents__link toc-highlight py-1">mat3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mat4" class="text-caption block table-of-contents__link toc-highlight py-1">mat4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.max" class="text-caption block table-of-contents__link toc-highlight py-1">max()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.min" class="text-caption block table-of-contents__link toc-highlight py-1">min()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mix" class="text-caption block table-of-contents__link toc-highlight py-1">mix()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mod" class="text-caption block table-of-contents__link toc-highlight py-1">mod()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.normalize" class="text-caption block table-of-contents__link toc-highlight py-1">normalize()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.popcnt" class="text-caption block table-of-contents__link toc-highlight py-1">popcnt()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.pow" class="text-caption block table-of-contents__link toc-highlight py-1">pow()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.radians" class="text-caption block table-of-contents__link toc-highlight py-1">radians()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.reflect" class="text-caption block table-of-contents__link toc-highlight py-1">reflect()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.refract" class="text-caption block table-of-contents__link toc-highlight py-1">refract()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rot_by_axis" class="text-caption block table-of-contents__link toc-highlight py-1">rot_by_axis()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rot_yaw_pitch_roll" class="text-caption block table-of-contents__link toc-highlight py-1">rot_yaw_pitch_roll()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rotation2d" class="text-caption block table-of-contents__link toc-highlight py-1">rotation2d()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rotation3d" class="text-caption block table-of-contents__link toc-highlight py-1">rotation3d()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.round" class="text-caption block table-of-contents__link toc-highlight py-1">round()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.scale" class="text-caption block table-of-contents__link toc-highlight py-1">scale()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.sign" class="text-caption block table-of-contents__link toc-highlight py-1">sign()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.sin" class="text-caption block table-of-contents__link toc-highlight py-1">sin()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.smoothstep" class="text-caption block table-of-contents__link toc-highlight py-1">smoothstep()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.sqrt" class="text-caption block table-of-contents__link toc-highlight py-1">sqrt()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.step" class="text-caption block table-of-contents__link toc-highlight py-1">step()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.tan" class="text-caption block table-of-contents__link toc-highlight py-1">tan()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.tanh" class="text-caption block table-of-contents__link toc-highlight py-1">tanh()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.translate" class="text-caption block table-of-contents__link toc-highlight py-1">translate()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.uvec2" class="text-caption block table-of-contents__link toc-highlight py-1">uvec2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.uvec3" class="text-caption block table-of-contents__link toc-highlight py-1">uvec3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.uvec4" class="text-caption block table-of-contents__link toc-highlight py-1">uvec4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vdir" class="text-caption block table-of-contents__link toc-highlight py-1">vdir()</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vec2" class="text-caption block table-of-contents__link toc-highlight py-1">vec2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vec3" class="text-caption block table-of-contents__link toc-highlight py-1">vec3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vec4" class="text-caption block table-of-contents__link toc-highlight py-1">vec4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.acos" class="text-caption block table-of-contents__link toc-highlight py-1">acos</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.asin" class="text-caption block table-of-contents__link toc-highlight py-1">asin</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.atan2" class="text-caption block table-of-contents__link toc-highlight py-1">atan2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cconj" class="text-caption block table-of-contents__link toc-highlight py-1">cconj</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cdiv" class="text-caption block table-of-contents__link toc-highlight py-1">cdiv</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ceil" class="text-caption block table-of-contents__link toc-highlight py-1">ceil</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cexp" class="text-caption block table-of-contents__link toc-highlight py-1">cexp</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cinv" class="text-caption block table-of-contents__link toc-highlight py-1">cinv</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.clamp" class="text-caption block table-of-contents__link toc-highlight py-1">clamp</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.clog" class="text-caption block table-of-contents__link toc-highlight py-1">clog</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cmul" class="text-caption block table-of-contents__link toc-highlight py-1">cmul</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cos" class="text-caption block table-of-contents__link toc-highlight py-1">cos</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cpow" class="text-caption block table-of-contents__link toc-highlight py-1">cpow</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.cross" class="text-caption block table-of-contents__link toc-highlight py-1">cross</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.csqrt" class="text-caption block table-of-contents__link toc-highlight py-1">csqrt</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.degrees" class="text-caption block table-of-contents__link toc-highlight py-1">degrees</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.determinant" class="text-caption block table-of-contents__link toc-highlight py-1">determinant</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.distance" class="text-caption block table-of-contents__link toc-highlight py-1">distance</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.dot" class="text-caption block table-of-contents__link toc-highlight py-1">dot</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.exp" class="text-caption block table-of-contents__link toc-highlight py-1">exp</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.eye" class="text-caption block table-of-contents__link toc-highlight py-1">eye</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.floor" class="text-caption block table-of-contents__link toc-highlight py-1">floor</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.fract" class="text-caption block table-of-contents__link toc-highlight py-1">fract</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.inverse" class="text-caption block table-of-contents__link toc-highlight py-1">inverse</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.isinf" class="text-caption block table-of-contents__link toc-highlight py-1">isinf</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.isnan" class="text-caption block table-of-contents__link toc-highlight py-1">isnan</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ivec2" class="text-caption block table-of-contents__link toc-highlight py-1">ivec2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ivec3" class="text-caption block table-of-contents__link toc-highlight py-1">ivec3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.ivec4" class="text-caption block table-of-contents__link toc-highlight py-1">ivec4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.length" class="text-caption block table-of-contents__link toc-highlight py-1">length</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.log" class="text-caption block table-of-contents__link toc-highlight py-1">log</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.log2" class="text-caption block table-of-contents__link toc-highlight py-1">log2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mat2" class="text-caption block table-of-contents__link toc-highlight py-1">mat2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mat3" class="text-caption block table-of-contents__link toc-highlight py-1">mat3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mat4" class="text-caption block table-of-contents__link toc-highlight py-1">mat4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.max" class="text-caption block table-of-contents__link toc-highlight py-1">max</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.min" class="text-caption block table-of-contents__link toc-highlight py-1">min</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mix" class="text-caption block table-of-contents__link toc-highlight py-1">mix</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.mod" class="text-caption block table-of-contents__link toc-highlight py-1">mod</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.normalize" class="text-caption block table-of-contents__link toc-highlight py-1">normalize</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.popcnt" class="text-caption block table-of-contents__link toc-highlight py-1">popcnt</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.pow" class="text-caption block table-of-contents__link toc-highlight py-1">pow</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.radians" class="text-caption block table-of-contents__link toc-highlight py-1">radians</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.reflect" class="text-caption block table-of-contents__link toc-highlight py-1">reflect</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.refract" class="text-caption block table-of-contents__link toc-highlight py-1">refract</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rot_by_axis" class="text-caption block table-of-contents__link toc-highlight py-1">rot_by_axis</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rot_yaw_pitch_roll" class="text-caption block table-of-contents__link toc-highlight py-1">rot_yaw_pitch_roll</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rotation2d" class="text-caption block table-of-contents__link toc-highlight py-1">rotation2d</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.rotation3d" class="text-caption block table-of-contents__link toc-highlight py-1">rotation3d</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.round" class="text-caption block table-of-contents__link toc-highlight py-1">round</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.scale" class="text-caption block table-of-contents__link toc-highlight py-1">scale</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.sign" class="text-caption block table-of-contents__link toc-highlight py-1">sign</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.sin" class="text-caption block table-of-contents__link toc-highlight py-1">sin</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.smoothstep" class="text-caption block table-of-contents__link toc-highlight py-1">smoothstep</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.sqrt" class="text-caption block table-of-contents__link toc-highlight py-1">sqrt</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.step" class="text-caption block table-of-contents__link toc-highlight py-1">step</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.tan" class="text-caption block table-of-contents__link toc-highlight py-1">tan</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.tanh" class="text-caption block table-of-contents__link toc-highlight py-1">tanh</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.translate" class="text-caption block table-of-contents__link toc-highlight py-1">translate</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.uvec2" class="text-caption block table-of-contents__link toc-highlight py-1">uvec2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.uvec3" class="text-caption block table-of-contents__link toc-highlight py-1">uvec3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.uvec4" class="text-caption block table-of-contents__link toc-highlight py-1">uvec4</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vdir" class="text-caption block table-of-contents__link toc-highlight py-1">vdir</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vec2" class="text-caption block table-of-contents__link toc-highlight py-1">vec2</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vec3" class="text-caption block table-of-contents__link toc-highlight py-1">vec3</a></li><li class="pl-2 m-0 pl-4"><a href="#taichi.math.vec4" class="text-caption block table-of-contents__link toc-highlight py-1">vec4</a></li></ul></div></div></div></div></div></main></div></div></div><footer class="bg-grey-4 dark:bg-grey-0 text-white"><div class="mx-auto my-6 desktop:mt-10 desktop:mb-2 px-4 max-w-docmain"><div class="border-b border-b-white pb-6 flex items-center justify-between"><svg width="156" height="33" viewBox="0 0 156 33" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#a)" fill="currentColor"><path d="M20.894 6.438c-.027 2.207-1.123 3.982-3.04 5.299-1.674 1.151-3.396 2.237-4.993 3.492-2.609 2.056-4.316 4.721-4.37 8.148-.057 3.728 1.616 6.596 4.722 8.626.057.038.122.069.179.104.275.169.5.42.302.72-.096.142-.45.212-.65.158-1.673-.409-3.28-1.005-4.751-1.918C3.533 28.113.753 23.832.11 18.256-.802 10.274 3.938 2.88 11.486.493c1.864-.593 3.743-.724 5.6.058 2.368.99 3.885 3.273 3.808 5.887ZM32.094 19.176c-.038 1.471-.451 3.12-1.986 4.278-1.788 1.348-4.091 1.26-5.497-.204a3.899 3.899 0 0 1-.886-1.486 4.007 4.007 0 0 1-.165-1.725 3.958 3.958 0 0 1 .596-1.63 3.91 3.91 0 0 1 1.234-1.208c.191-.12.386-.235.58-.347 1.605-.905 2.327-2.322 2.38-4.132.023-.177.065-.354.123-.523.18.077.385.115.534.235 1.971 1.548 3.087 3.87 3.087 6.742ZM81.288 15.726c1.104 0 1.758.466 1.758.466l.92-1.61c-.458-.285-1.428-.785-2.968-.785-3.377 0-5.409 2.453-5.409 5.46s2.032 5.46 5.41 5.46c1.588 0 2.612-.55 2.967-.781l-.924-1.606a3.48 3.48 0 0 1-1.757.466c-2.082 0-3.335-1.583-3.335-3.531.004-1.864 1.26-3.539 3.338-3.539ZM71.644 8.025a1.503 1.503 0 0 0-1.49 1.49c-.004.2.034.4.107.585a1.54 1.54 0 0 0 .814.828c.183.077.378.116.576.112a1.423 1.423 0 0 0 1.047-.443 1.466 1.466 0 0 0 .44-1.07 1.441 1.441 0 0 0-.44-1.063 1.414 1.414 0 0 0-1.054-.439ZM70.471 24.47h.73c.431 0 .844-.172 1.15-.48.305-.309.477-.724.477-1.16v-8.737h-2.353v10.378h-.004ZM92.01 13.793c-1.409 0-2.482.55-3.135 1.456v-7.59l-2.357 1.017V24.47h2.357v-6.134c0-2.087 1.356-2.873 2.643-2.873 1.146 0 1.643.805 1.643 2.187v6.82h.73c.43 0 .843-.173 1.149-.482.306-.308.477-.723.477-1.159v-4.847c0-2.419-1.107-4.19-3.506-4.19ZM112.042 7.659l-2.357 1.017V24.47h2.357V7.659ZM49.993 24.47h2.357V9.936l-2.357.396v12.653M64.764 15.564c-.569-.94-1.726-1.771-3.395-1.771-3.156 0-5.077 2.445-5.077 5.46s1.921 5.46 5.076 5.46c1.968 0 2.968-1.313 3.396-1.767v1.517h.73c.214 0 .424-.042.623-.123a1.634 1.634 0 0 0 .878-.886c.08-.2.122-.412.122-.627v-8.734h-2.353v1.471Zm-2.968 7.224c-1.963 0-3.143-1.582-3.143-3.531 0-1.948 1.18-3.535 3.143-3.535 1.964 0 3.144 1.583 3.144 3.535 0 1.952-1.184 3.531-3.144 3.531ZM127.879 15.564c-.57-.94-1.727-1.771-3.396-1.771-3.155 0-5.077 2.445-5.077 5.46s1.922 5.46 5.077 5.46c1.967 0 2.968-1.313 3.396-1.767v1.517h.729a1.62 1.62 0 0 0 1.15-.481c.305-.308.474-.724.474-1.16v-8.729h-2.353v1.471Zm-2.968 7.224c-1.964 0-3.144-1.582-3.144-3.531 0-1.948 1.18-3.535 3.144-3.535 1.963 0 3.143 1.583 3.143 3.535 0 1.952-1.176 3.531-3.14 3.531h-.003ZM100.048 11.04c.194.004.389-.035.569-.112.179-.077.344-.189.481-.331.141-.139.252-.304.329-.49.076-.184.114-.38.11-.58a1.422 1.422 0 0 0-.435-1.063 1.462 1.462 0 0 0-1.062-.443 1.504 1.504 0 0 0-1.054 2.564 1.483 1.483 0 0 0 1.065.447l-.003.008ZM98.864 24.47h.73c.431 0 .844-.172 1.149-.48.306-.309.478-.724.478-1.16v-8.737h-2.353v10.378h-.004ZM139.086 13.793c-1.41 0-2.483.55-3.136 1.456v-1.156h-2.357v10.378h2.357v-6.134c0-2.087 1.352-2.873 2.643-2.873 1.146 0 1.642.805 1.642 2.187v6.82h.73a1.62 1.62 0 0 0 1.15-.482c.305-.308.477-.724.477-1.159v-4.847c0-2.419-1.108-4.19-3.506-4.19Z"></path><path d="M46.17 8.968h10.007v.967c0 .127-.026.254-.072.37-.05.115-.119.223-.207.311a.933.933 0 0 1-.309.208.917.917 0 0 1-.367.073h-9.049V8.968h-.004ZM112.042 22.422h6.131v.412c0 .436-.172.851-.474 1.16a1.617 1.617 0 0 1-1.15.48h-4.507v-2.052ZM153.628 15.564c-.57-.94-1.727-1.771-3.396-1.771-3.155 0-5.077 2.445-5.077 5.46s1.922 5.46 5.077 5.46c1.967 0 2.968-1.313 3.396-1.767v2.695c0 1.776-1.372 2.627-2.541 2.627-2.196 0-3.105-1.179-3.575-1.495l-.966 1.687c.191.189 1.291 1.74 4.583 1.74 2.583 0 4.855-1.401 4.855-4.805V14.093h-2.356v1.471Zm-2.968 7.224c-1.964 0-3.144-1.582-3.144-3.531 0-1.948 1.18-3.535 3.144-3.535 1.963 0 3.143 1.583 3.143 3.535 0 1.952-1.18 3.531-3.143 3.531Z"></path></g><defs><clipPath id="a"><path fill="#fff" d="M0 0h156v33H0z"></path></clipPath></defs></svg><div class="hidden desktop:inline-block text-caption text-light-grey-3 desktop:w-[328px]">Copyright © 2023 Taichi Graphics Technology, Inc.</div></div><div class="mt-4 flex justify-between flex-wrap mb-4"><div class="flex-1"><div class="desktop:w-10/12 flex flex-wrap mb-4"><div class="flex flex-col flex-1 min-w-[9rem]"><h5 class="font-bold mb-3">Resources</h5><div class="flex flex-col space-y-2"><a href="/blog">Blogs</a><a href="/newsletter">Newsletters</a><a href="/user-stories">User Stories</a><a href="/tgc01/">Taichi Graphics Course</a></div></div><div class="flex flex-col flex-1 min-w-[9rem] mb-4"><h5 class="font-bold mb-3">Community</h5><div class="flex flex-col space-y-2"><a href="https://github.com/taichi-dev/taichi/discussions" target="_blank" rel="noopener noreferrer">Global Forum</a><a href="https://forum.taichi.graphics/" target="_blank" rel="noopener noreferrer">中文论坛</a><a href="https://discord.gg/f25GRdXRfg" target="_blank" rel="noopener noreferrer">Discord</a><div class="relative group"><span class="cursor-pointer">Wechat</span><div class="hidden group-hover:block absolute bottom-8"><img src="https://d33wubrfki0l68.cloudfront.net/de3e40f8921aafd35a8507d89673b86d0239af2c/7a032/assets/images/wechat-community-2a51803f6c2a5b566db7d34fcf981b1c.jpg"></div></div></div></div><div class="flex flex-col flex-1 min-w-[9rem] mb-4"><h5 class="font-bold mb-3">LEGAL</h5><div class="flex flex-col space-y-2"><a href="https://taichi.graphics/cookie-policy/" target="_blank" rel="noopener noreferrer">Cookie Policy <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" class="iconExternalLink_g3rB"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.82353 6.88235C5.57391 6.88235 5.33452 6.98151 5.15802 7.15802C4.98151 7.33452 4.88235 7.57391 4.88235 7.82353V18.1765C4.88235 18.4261 4.98151 18.6655 5.15802 18.842C5.33452 19.0185 5.57391 19.1176 5.82353 19.1176H16.1765C16.4261 19.1176 16.6655 19.0185 16.842 18.842C17.0185 18.6655 17.1176 18.4261 17.1176 18.1765V12.5294C17.1176 12.0096 17.539 11.5882 18.0588 11.5882C18.5786 11.5882 19 12.0096 19 12.5294V18.1765C19 18.9253 18.7025 19.6435 18.173 20.173C17.6435 20.7025 16.9253 21 16.1765 21H5.82353C5.07468 21 4.35651 20.7025 3.82699 20.173C3.29748 19.6435 3 18.9253 3 18.1765V7.82353C3 7.07468 3.29748 6.35651 3.82699 5.82699C4.35651 5.29748 5.07468 5 5.82353 5H11.4706C11.9904 5 12.4118 5.42138 12.4118 5.94118C12.4118 6.46097 11.9904 6.88235 11.4706 6.88235H5.82353Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M14 3.875C14 3.39175 14.3918 3 14.875 3H20.125C20.6082 3 21 3.39175 21 3.875V9.125C21 9.60825 20.6082 10 20.125 10C19.6418 10 19.25 9.60825 19.25 9.125V4.75H14.875C14.3918 4.75 14 4.35825 14 3.875Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M20.7522 3.24783C21.0826 3.57828 21.0826 4.11403 20.7522 4.44448L11.4445 13.7522C11.114 14.0826 10.5783 14.0826 10.2478 13.7522C9.91739 13.4217 9.91739 12.886 10.2478 12.5555L19.5555 3.24783C19.886 2.91739 20.4217 2.91739 20.7522 3.24783Z" fill="currentColor"></path></svg></a><a href="https://taichi.graphics/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy Policy <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" class="iconExternalLink_g3rB"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.82353 6.88235C5.57391 6.88235 5.33452 6.98151 5.15802 7.15802C4.98151 7.33452 4.88235 7.57391 4.88235 7.82353V18.1765C4.88235 18.4261 4.98151 18.6655 5.15802 18.842C5.33452 19.0185 5.57391 19.1176 5.82353 19.1176H16.1765C16.4261 19.1176 16.6655 19.0185 16.842 18.842C17.0185 18.6655 17.1176 18.4261 17.1176 18.1765V12.5294C17.1176 12.0096 17.539 11.5882 18.0588 11.5882C18.5786 11.5882 19 12.0096 19 12.5294V18.1765C19 18.9253 18.7025 19.6435 18.173 20.173C17.6435 20.7025 16.9253 21 16.1765 21H5.82353C5.07468 21 4.35651 20.7025 3.82699 20.173C3.29748 19.6435 3 18.9253 3 18.1765V7.82353C3 7.07468 3.29748 6.35651 3.82699 5.82699C4.35651 5.29748 5.07468 5 5.82353 5H11.4706C11.9904 5 12.4118 5.42138 12.4118 5.94118C12.4118 6.46097 11.9904 6.88235 11.4706 6.88235H5.82353Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M14 3.875C14 3.39175 14.3918 3 14.875 3H20.125C20.6082 3 21 3.39175 21 3.875V9.125C21 9.60825 20.6082 10 20.125 10C19.6418 10 19.25 9.60825 19.25 9.125V4.75H14.875C14.3918 4.75 14 4.35825 14 3.875Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M20.7522 3.24783C21.0826 3.57828 21.0826 4.11403 20.7522 4.44448L11.4445 13.7522C11.114 14.0826 10.5783 14.0826 10.2478 13.7522C9.91739 13.4217 9.91739 12.886 10.2478 12.5555L19.5555 3.24783C19.886 2.91739 20.4217 2.91739 20.7522 3.24783Z" fill="currentColor"></path></svg></a></div></div></div></div><div class="desktop:w-[328px] w-full"><div><div class="text-caption mb-2">Subscription</div><div class="w-full mb-6"><div class="flex"><input class="flex-1 w-0 border outline-0 rounded-l-sm py-2 px-4 focus:border-brand-cyan bg-dark-grey-0 text-dark-grey-4 border-dark-grey-2" placeholder="Email address"><button class="bg-brand-cyan py-2 px-3 rounded-r-sm font-bold text-white hover:bg-brand-cyan-dark disabled:bg-grey-3">Subscribe</button></div></div><div class="flex justify-end space-x-6"><a href="https://github.com/taichi-dev/taichi/discussions" target="_blank"><svg width="32" height="32" viewBox="0 0 31 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30.821 9.272v8.5a2.319 2.319 0 0 1-2.318 2.318h-.772v3.09a.774.774 0 0 1-1.268.595l-4.421-3.685h-7.447a2.32 2.32 0 0 1-2.318-2.318V17h7.727a3.867 3.867 0 0 0 3.863-3.863V6.955h4.636a2.32 2.32 0 0 1 2.318 2.318Zm-10.817 6.182H9.542l-4.405 5.138a.772.772 0 0 1-1.359-.502v-4.636h-.773a2.32 2.32 0 0 1-2.318-2.318V2.318A2.32 2.32 0 0 1 3.005 0h17a2.32 2.32 0 0 1 2.317 2.318v10.818a2.32 2.32 0 0 1-2.318 2.318Zm-2.318-6.181a.773.773 0 0 0-.773-.773H6.096a.773.773 0 0 0 0 1.545h10.817a.773.773 0 0 0 .773-.773Zm0-3.864a.773.773 0 0 0-.773-.773H6.096a.773.773 0 0 0 0 1.546h10.817a.773.773 0 0 0 .773-.773Z" fill="currentColor"></path></svg></a><a href="https://discord.gg/f25GRdXRfg" target="_blank"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" style="enable-background:new 0 0 40 40" xml:space="preserve" width="32" height="32"><path d="M31.1 10.9C29 10 26.8 9.4 24.5 9c-.3.5-.6 1.1-.8 1.6-2.4-.3-4.9-.3-7.3 0-.3-.5-.5-1.1-.8-1.6-2.3.4-4.5 1-6.6 1.9-4.2 5.8-5.3 11.4-4.7 17 2.4 1.7 5.2 3 8.1 3.8.7-.8 1.2-1.7 1.7-2.6-.9-.3-1.9-.7-2.7-1.2.2-.2.5-.3.7-.5 2.5 1.1 5.3 1.7 8.1 1.7s5.6-.6 8.1-1.7c.2.2.4.3.7.5-.9.5-1.8.9-2.7 1.2.5.9 1.1 1.8 1.7 2.6 2.9-.8 5.7-2.1 8.1-3.8.4-6.5-1.4-12.1-5-17zM14.7 24.5c-1.6 0-2.9-1.3-2.9-3 0-1.6 1.3-3 2.9-3s2.9 1.4 2.9 3c-.1 1.6-1.3 3-2.9 3zm10.6 0c-1.6 0-2.9-1.3-2.9-3 0-1.6 1.3-3 2.9-3s2.9 1.4 2.9 3-1.3 3-2.9 3z" style="fill:#fff"></path></svg></a><a href="https://github.com/taichi-dev/taichi" target="_blank"><svg width="32" height="32" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M13.058 0C5.843 0 0 5.991 0 13.388c0 5.925 3.738 10.929 8.928 12.702.653.118.898-.284.898-.635 0-.318-.016-1.373-.016-2.494-3.281.62-4.13-.82-4.39-1.573-.148-.385-.784-1.573-1.34-1.891-.456-.251-1.11-.87-.016-.887 1.029-.017 1.763.97 2.008 1.372 1.175 2.025 3.052 1.456 3.803 1.105.114-.87.457-1.456.833-1.791-2.906-.335-5.942-1.49-5.942-6.61 0-1.457.506-2.662 1.339-3.599-.131-.334-.588-1.707.13-3.548 0 0 1.094-.351 3.591 1.373a11.837 11.837 0 0 1 3.265-.452c1.11 0 2.22.15 3.264.452 2.497-1.74 3.591-1.373 3.591-1.373.718 1.841.261 3.214.13 3.548.833.938 1.34 2.126 1.34 3.598 0 5.138-3.053 6.276-5.959 6.61.474.42.882 1.223.882 2.478 0 1.79-.016 3.23-.016 3.682 0 .351.244.77.897.636a13.11 13.11 0 0 0 6.44-4.885 13.642 13.642 0 0 0 2.456-7.818C26.116 5.991 20.273 0 13.058 0Z" fill="currentColor"></path></svg></a></div></div></div></div><div class="inline-block desktop:hidden text-caption text-dark-grey-3 desktop:w-[328px]">Copyright © 2023 Taichi Graphics Technology, Inc.</div></div></footer></div>
+<script src='https://d33wubrfki0l68.cloudfront.net/bundles/c619d89ce11136e0eb453f53dc502edcb33502f3.js'></script>
+</body>
+</html>
+

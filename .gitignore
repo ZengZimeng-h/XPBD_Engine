@@ -1,0 +1,30 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build and test outputs
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Simulation outputs and generated caches
+outputs/
+*.mp4
+*.avi
+*.mov
+*.gif
+*.npy
+*.npz
+
+# Local dependency downloads
+downloads/
+
