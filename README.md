@@ -61,7 +61,20 @@ The smoke test checks:
 - Distance errors are finite.
 - A soft compliance run produces a larger distance error than a stiff compliance run.
 
+## Run The Spatial Hash Example
+
+```powershell
+python src\examples\spatial_hash_3d\run.py
+```
+
+Expected output includes CUDA backend, neighbor statistics, and zero overflows for the default 4x4x4 lattice.
+
+Spatial hash smoke test:
+
+```powershell
+python tests\smoke_spatial_hash.py
+```
+
 ## Project Rules
 
 See `AGENTS.md` before changing solver code. Current development must follow the downloaded XPBD and Unified Particle Physics papers strictly, and new Taichi APIs must be checked against local or official documentation before use.
-

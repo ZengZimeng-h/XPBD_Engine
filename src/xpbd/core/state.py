@@ -65,5 +65,51 @@ class SimulationState:
                 self.inv_mass[i] = 0.0
                 self.phase[i] = 0
 
+    @ti.kernel
+    def initialize_lattice(
+        self,
+        nx: ti.i32,
+        ny: ti.i32,
+        nz: ti.i32,
+        origin_x: ti.f32,
+        origin_y: ti.f32,
+        origin_z: ti.f32,
+        spacing: ti.f32,
+        particle_mass: ti.f32,
+    ):
+        count = nx * ny * nz
+        if count < 0:
+            count = 0
+        if count > self.max_particles:
+            count = self.max_particles
+
+        self.particle_count[None] = count
+        zero = ti.Vector([0.0, 0.0, 0.0])
+        inv_m = 1.0 / particle_mass
+
+        for i in range(self.max_particles):
+            if i < count:
+                ix = i % nx
+                iy = (i / nx) % ny
+                iz = i / (nx * ny)
+                pos = ti.Vector(
+                    [
+                        origin_x + spacing * ix,
+                        origin_y + spacing * iy,
+                        origin_z + spacing * iz,
+                    ]
+                )
+                self.x[i] = pos
+                self.x_prev[i] = pos
+                self.v[i] = zero
+                self.inv_mass[i] = inv_m
+                self.phase[i] = 0
+            else:
+                self.x[i] = zero
+                self.x_prev[i] = zero
+                self.v[i] = zero
+                self.inv_mass[i] = 0.0
+                self.phase[i] = 0
+
     def count(self) -> int:
         return int(self.particle_count[None])
