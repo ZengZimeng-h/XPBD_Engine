@@ -113,6 +113,18 @@ Fluid box smoke test:
 python tests\smoke_fluid_box.py
 ```
 
+## Run The Contact Box Example
+
+```powershell
+python src\examples\contact_box_3d\run.py
+```
+
+This validates the generic XPBD particle-halfspace contact constraint generated from a static box.
+
+```powershell
+python tests\smoke_contact_box.py
+```
+
 ## Project Rules
 
 See `AGENTS.md` before changing solver code. Current development must follow the downloaded XPBD and Unified Particle Physics papers strictly, and new Taichi APIs must be checked against local or official documentation before use.

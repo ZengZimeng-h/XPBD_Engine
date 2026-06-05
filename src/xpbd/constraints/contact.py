@@ -1,0 +1,78 @@
+"""XPBD unilateral contact constraints."""
+
+import taichi as ti
+
+from xpbd.core.state import SimulationState
+
+
+@ti.data_oriented
+class ContactConstraints:
+    """Fixed-capacity particle-to-static-halfspace contact buffer.
+
+    Each contact stores a constraint C(x) = n dot x - offset >= 0. The XPBD
+    solve uses the paper's compliant update and clamps accumulated lambda to
+    be non-negative, which keeps the unilateral contact from pulling particles
+    toward the boundary after penetration is resolved.
+    """
+
+    def __init__(self, max_contacts: int, state: SimulationState):
+        self.max_contacts = int(max_contacts)
+        self.state = state
+        self.contact_count = ti.field(dtype=ti.i32, shape=())
+        self.particle = ti.field(dtype=ti.i32, shape=self.max_contacts)
+        self.normal = ti.Vector.field(3, dtype=ti.f32, shape=self.max_contacts)
+        self.offset = ti.field(dtype=ti.f32, shape=self.max_contacts)
+        self.compliance = ti.field(dtype=ti.f32, shape=self.max_contacts)
+        self.lambda_accum = ti.field(dtype=ti.f32, shape=self.max_contacts)
+        self.overflow_count = ti.field(dtype=ti.i32, shape=())
+
+    @ti.kernel
+    def clear(self):
+        self.contact_count[None] = 0
+        self.overflow_count[None] = 0
+        zero = ti.Vector([0.0, 0.0, 0.0])
+        for c in range(self.max_contacts):
+            self.particle[c] = 0
+            self.normal[c] = zero
+            self.offset[c] = 0.0
+            self.compliance[c] = 0.0
+            self.lambda_accum[c] = 0.0
+
+    @ti.kernel
+    def solve(self, dt: ti.f32):
+        count = self.contact_count[None]
+        for c in range(self.max_contacts):
+            if c < count:
+                i = self.particle[c]
+                w = self.state.inv_mass[i]
+                alpha = self.compliance[c] / (dt * dt)
+                constraint_value = self.normal[c].dot(self.state.x[i]) - self.offset[c]
+                denominator = w + alpha
+
+                if denominator > 0.0:
+                    delta_lambda = (
+                        -constraint_value - alpha * self.lambda_accum[c]
+                    ) / denominator
+                    lambda_old = self.lambda_accum[c]
+                    lambda_new = ti.max(lambda_old + delta_lambda, 0.0)
+                    delta_lambda = lambda_new - lambda_old
+                    self.state.x[i] += w * self.normal[c] * delta_lambda
+                    self.lambda_accum[c] = lambda_new
+
+    @ti.kernel
+    def max_violation(self) -> ti.f32:
+        count = self.contact_count[None]
+        result = 0.0
+        for c in range(self.max_contacts):
+            if c < count:
+                i = self.particle[c]
+                constraint_value = self.normal[c].dot(self.state.x[i]) - self.offset[c]
+                result = ti.max(result, -constraint_value)
+        return result
+
+    def count(self) -> int:
+        return int(self.contact_count[None])
+
+    def overflows(self) -> int:
+        return int(self.overflow_count[None])
+

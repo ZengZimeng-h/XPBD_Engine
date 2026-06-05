@@ -12,9 +12,9 @@ fluid:
   particle_mass: 1.0
   kernel_radius: 0.16
   density_compliance: 1.0e-8
+  contact_compliance: 0.0
 
 grid:
   shape: [8, 8, 8]
   max_particles_per_cell: 16
   max_neighbors_per_particle: 96
-

@@ -50,6 +50,8 @@ def main() -> None:
     require(int(values["particles"]) == 125, "unexpected particle count")
     require(int(values["cell_overflows"]) == 0, "cell buffer overflowed")
     require(int(values["neighbor_overflows"]) == 0, "neighbor buffer overflowed")
+    require(int(values["contact_overflows"]) == 0, "contact buffer overflowed")
+    require(int(values["max_contacts_seen"]) > 0, "fluid should touch the box")
 
     rest_density = float(values["rest_density"])
     avg_density_error = float(values["avg_density_error"])

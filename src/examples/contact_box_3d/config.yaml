@@ -1,0 +1,11 @@
+simulation:
+  dt: 0.008333333333333333
+  substeps: 1
+  iterations: 4
+  steps: 180
+  gravity_y: -9.81
+
+contact:
+  particle_radius: 0.05
+  compliance: 0.0
+

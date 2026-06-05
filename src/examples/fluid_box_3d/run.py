@@ -11,8 +11,9 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from xpbd.collision.primitive import BoxBoundary
+from xpbd.collision.primitive import BoxContactGenerator
 from xpbd.collision.spatial_hash import SpatialHash3D
+from xpbd.constraints.contact import ContactConstraints
 from xpbd.constraints.density import FluidDensityConstraints
 from xpbd.core.integrator import ParticleIntegrator
 from xpbd.core.runtime import init_taichi_cuda
@@ -30,6 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--particle-mass", type=float, default=1.0)
     parser.add_argument("--kernel-radius", type=float, default=0.16)
     parser.add_argument("--density-compliance", type=float, default=1.0e-8)
+    parser.add_argument("--contact-compliance", type=float, default=0.0)
     parser.add_argument("--dt", type=float, default=1.0 / 120.0)
     parser.add_argument("--substeps", type=int, default=1)
     parser.add_argument("--iterations", type=int, default=4)
@@ -56,6 +58,8 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--kernel-radius must be positive")
     if args.density_compliance < 0.0:
         raise ValueError("--density-compliance must be non-negative")
+    if args.contact_compliance < 0.0:
+        raise ValueError("--contact-compliance must be non-negative")
     if args.dt <= 0.0:
         raise ValueError("--dt must be positive")
     if args.substeps < 1:
@@ -78,6 +82,30 @@ def rebuild_neighbors(
     grid.clear()
     grid.build(0.0, 0.0, 0.0, cell_size)
     grid.find_neighbors(0.0, 0.0, 0.0, cell_size, search_radius)
+
+
+def solve_box_contacts(
+    contacts: ContactConstraints,
+    generator: BoxContactGenerator,
+    dt: float,
+    particle_radius: float,
+    compliance: float,
+) -> tuple[int, int]:
+    contacts.clear()
+    generator.generate(
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        particle_radius,
+        compliance,
+    )
+    contact_count = contacts.count()
+    overflow_count = contacts.overflows()
+    contacts.solve(dt)
+    return contact_count, overflow_count
 
 
 def main() -> None:
@@ -103,7 +131,8 @@ def main() -> None:
     )
     density = FluidDensityConstraints(state=state, grid=grid)
     integrator = ParticleIntegrator(state)
-    boundary = BoxBoundary(state)
+    contacts = ContactConstraints(max_contacts=particle_count * 6, state=state)
+    contact_generator = BoxContactGenerator(state=state, contacts=contacts)
 
     rebuild_neighbors(grid, args.kernel_radius, args.kernel_radius)
     density.compute_densities(args.particle_mass, args.kernel_radius)
@@ -111,11 +140,21 @@ def main() -> None:
     rest_density = float(initial_density.mean())
 
     sub_dt = args.dt / args.substeps
+    max_contacts_seen = 0
+    max_contact_overflows = 0
     for _ in range(args.steps):
         for _ in range(args.substeps):
             integrator.predict_positions(sub_dt, args.gravity_y)
-            boundary.project(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, args.particle_radius)
             density.reset_lambdas()
+            contact_count, contact_overflows = solve_box_contacts(
+                contacts,
+                contact_generator,
+                sub_dt,
+                args.particle_radius,
+                args.contact_compliance,
+            )
+            max_contacts_seen = max(max_contacts_seen, contact_count)
+            max_contact_overflows = max(max_contact_overflows, contact_overflows)
 
             for _ in range(args.iterations):
                 rebuild_neighbors(grid, args.kernel_radius, args.kernel_radius)
@@ -132,7 +171,15 @@ def main() -> None:
                     args.kernel_radius,
                 )
                 density.apply_position_deltas()
-                boundary.project(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, args.particle_radius)
+                contact_count, contact_overflows = solve_box_contacts(
+                    contacts,
+                    contact_generator,
+                    sub_dt,
+                    args.particle_radius,
+                    args.contact_compliance,
+                )
+                max_contacts_seen = max(max_contacts_seen, contact_count)
+                max_contact_overflows = max(max_contact_overflows, contact_overflows)
 
             integrator.update_velocities(sub_dt)
 
@@ -161,6 +208,8 @@ def main() -> None:
     print(f"max_y {float(positions[:, 1].max()):.6f}")
     print(f"cell_overflows {grid.cell_overflows()}")
     print(f"neighbor_overflows {grid.neighbor_overflows()}")
+    print(f"max_contacts_seen {max_contacts_seen}")
+    print(f"contact_overflows {max_contact_overflows}")
 
 
 if __name__ == "__main__":
