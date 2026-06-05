@@ -60,6 +60,18 @@ This compares one CUDA particle under gravity with both the continuous free-fall
 python tests\smoke_free_fall.py
 ```
 
+## Compare Elastic Static Extension
+
+```powershell
+python src\examples\elastic_static_3d\run.py
+```
+
+This compares a fixed-anchor compliant XPBD distance constraint under gravity with the Hooke-law static extension `extension = compliance * mass * |gravity|`.
+
+```powershell
+python tests\smoke_elastic_static.py
+```
+
 ## Smoke Test
 
 ```powershell

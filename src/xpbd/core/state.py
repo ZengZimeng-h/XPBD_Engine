@@ -111,5 +111,42 @@ class SimulationState:
                 self.inv_mass[i] = 0.0
                 self.phase[i] = 0
 
+    @ti.kernel
+    def initialize_segment(
+        self,
+        p0_x: ti.f32,
+        p0_y: ti.f32,
+        p0_z: ti.f32,
+        p1_x: ti.f32,
+        p1_y: ti.f32,
+        p1_z: ti.f32,
+        particle_mass: ti.f32,
+        fix_first: ti.i32,
+    ):
+        self.particle_count[None] = 2
+        zero = ti.Vector([0.0, 0.0, 0.0])
+        p0 = ti.Vector([p0_x, p0_y, p0_z])
+        p1 = ti.Vector([p1_x, p1_y, p1_z])
+        inv_m = 1.0 / particle_mass
+
+        for i in range(self.max_particles):
+            self.x[i] = zero
+            self.x_prev[i] = zero
+            self.v[i] = zero
+            self.inv_mass[i] = 0.0
+            self.phase[i] = 0
+
+        self.x[0] = p0
+        self.x_prev[0] = p0
+        self.v[0] = zero
+        self.inv_mass[0] = inv_m
+        if fix_first != 0:
+            self.inv_mass[0] = 0.0
+
+        self.x[1] = p1
+        self.x_prev[1] = p1
+        self.v[1] = zero
+        self.inv_mass[1] = inv_m
+
     def count(self) -> int:
         return int(self.particle_count[None])
