@@ -1,0 +1,67 @@
+# Taichi XPBD
+
+CUDA-first XPBD simulation experiments in Taichi.
+
+The current implementation is Milestone 1: a reusable XPBD baseline with a 3D particle chain solved by compliant distance constraints. Fluid, contact, spatial hash, and pouring scenes are planned but not implemented yet.
+
+## Environment
+
+The project targets:
+
+```text
+Taichi 1.7.4
+Python 3.11
+Backend: CUDA
+```
+
+Main simulation entry points must initialize Taichi with CUDA and disable silent CPU fallback:
+
+```python
+ti.init(arch=ti.cuda, enable_fallback=False, offline_cache=False)
+```
+
+## Verify CUDA Taichi
+
+```powershell
+python verify_taichi.py
+```
+
+Expected output includes:
+
+```text
+[Taichi] Starting on arch=cuda
+taichi_arch cuda
+kernel_result [0, 1, 4, 9]
+```
+
+## Run The XPBD Chain Example
+
+```powershell
+python src\examples\xpbd_chain_3d\run.py
+```
+
+Run a softer chain:
+
+```powershell
+python src\examples\xpbd_chain_3d\run.py --compliance 1e-3
+```
+
+The first particle is fixed, the remaining particles are advanced under gravity, and XPBD distance constraints keep neighboring particles close to their rest spacing.
+
+## Smoke Test
+
+```powershell
+python tests\smoke_xpbd_chain.py
+```
+
+The smoke test checks:
+
+- CUDA backend is used.
+- Particle and constraint counts are correct.
+- Distance errors are finite.
+- A soft compliance run produces a larger distance error than a stiff compliance run.
+
+## Project Rules
+
+See `AGENTS.md` before changing solver code. Current development must follow the downloaded XPBD and Unified Particle Physics papers strictly, and new Taichi APIs must be checked against local or official documentation before use.
+
