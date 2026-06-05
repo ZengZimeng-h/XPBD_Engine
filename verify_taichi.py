@@ -1,7 +1,7 @@
 import taichi as ti
 
 
-ti.init(arch=ti.cpu, offline_cache=False)
+ti.init(arch=ti.cuda, enable_fallback=False, offline_cache=False)
 
 x = ti.field(dtype=ti.i32, shape=4)
 
@@ -14,4 +14,5 @@ def fill():
 
 fill()
 print("taichi_version", ti.__version__)
+print("taichi_arch", "cuda")
 print("kernel_result", x.to_numpy().tolist())

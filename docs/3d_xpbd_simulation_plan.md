@@ -18,7 +18,9 @@
 项目主要基于以下两篇工作：
 
 1. Macklin et al., Unified Particle Physics for Real-Time Applications.
+   - 本地文件：`papers/Macklin_2014_Unified_Particle_Physics_for_Real-Time_Applications.pdf`
 2. Macklin et al., XPBD: Position-Based Simulation of Compliant Constrained Dynamics.
+   - 本地文件：`papers/Macklin_Muller_Chentanez_2016_XPBD_Position-Based_Simulation_of_Compliant_Constrained_Dynamics.pdf`
 
 核心思想：
 
@@ -28,12 +30,50 @@
 - 使用迭代式约束投影推进仿真。
 - 避免继续沿用 MPM 的网格-粒子传输流程。
 
+### 2.1 实现与开发约束
+
+本项目仿真核心代码以 Taichi 作为主要实现语言/runtime，并以 CUDA 作为必需后端。Python 可以用于配置加载、场景组装、数据导出和实验脚本，但高频仿真逻辑应优先放入 Taichi field、kernel 和 data-oriented 结构中实现。
+
+当前环境已通过 `verify_taichi.py` 验证：
+
+```text
+Taichi version: 1.7.4
+Python: 3.11.14
+Backend: CUDA
+```
+
+验证脚本和主要仿真入口应显式使用 CUDA，并关闭静默 fallback：
+
+```python
+ti.init(arch=ti.cuda, enable_fallback=False, offline_cache=False)
+```
+
+CPU 后端不作为正常开发目标。只有在用户明确要求 CPU fallback、对照实验或调试基线时，才增加 CPU 路径。
+
+使用任何新的 Taichi API 前，必须先确认该 API 在当前可用文档中存在并适用于目标版本。优先查本地离线官方文档：
+
+```text
+docs/taichi_api/
+```
+
+本地文档说明：
+
+```powershell
+Get-Content docs\taichi_api\README.txt -Encoding UTF8
+```
+
+如果本地文档不足，再查官方 Taichi 文档。不要仅凭记忆假设某个 Taichi API 存在。涉及新 API 的实现，应在代码评审或提交说明中能说明 API 来源。
+
+算法设计以已下载的两篇论文为主。XPBD solver、compliance 更新、密度约束、弹性约束、接触约束和流固耦合都应先从论文中的统一约束思想出发，再结合 Taichi 的数据布局落地。除非明确做对比实验，否则不继续使用 MPM 作为主求解器。
+
 ## 3. 总体架构
 
 推荐项目结构如下：
 
 ```text
 taichi_xpbd/
+  AGENTS.md
+
   assets/
     raw/
     processed/
@@ -47,6 +87,11 @@ taichi_xpbd/
 
   docs/
     3d_xpbd_simulation_plan.md
+    taichi_api/
+
+  papers/
+    Macklin_2014_Unified_Particle_Physics_for_Real-Time_Applications.pdf
+    Macklin_Muller_Chentanez_2016_XPBD_Position-Based_Simulation_of_Compliant_Constrained_Dynamics.pdf
 
   outputs/
     runs/
@@ -73,6 +118,8 @@ taichi_xpbd/
       soft_container_test/
 
   tests/
+
+  verify_taichi.py
 ```
 
 核心原则：
@@ -81,6 +128,9 @@ taichi_xpbd/
 - `src/examples/pouring_cups_3d/` 是具体倒水实验。
 - 核心模块不出现 `cup`、`water`、`pour` 等场景专用概念。
 - 场景层可以出现 `source_container`、`target_container`、`fluid` 等实验概念。
+- Taichi API 的使用必须经过本地或官方文档确认。
+- Taichi runtime 默认目标是 CUDA，不能静默退回 CPU。
+- `papers/` 下的两篇论文是算法设计的主要依据。
 
 ## 4. 模块职责
 
@@ -958,6 +1008,24 @@ output:
 - 避免 Python 循环处理粒子。
 - 关键逻辑写成 Taichi kernels。
 
+### 15.5 CUDA/Taichi 后端限制
+
+原因：
+
+- Taichi kernel 内不能直接使用任意 Python 动态结构。
+- 通用约束系统需要和静态 field 布局折中。
+- 粒子邻居表、接触表和约束表需要预分配容量。
+- CPU/GPU 数据频繁往返会拖慢仿真。
+- 原子操作、排序和空间哈希在 CUDA 上需要谨慎设计。
+
+缓解：
+
+- 先为每类约束设计固定容量 Taichi field。
+- 高频循环全部留在 Taichi kernel 内。
+- Python 只负责配置、初始化、调度和低频 IO。
+- 每个新增 Taichi API 先用小脚本验证 CUDA 支持。
+- `verify_taichi.py` 必须保持 CUDA 初始化且关闭 fallback。
+
 ## 16. 第一版参数建议
 
 为了先跑通，不建议一开始追求高分辨率。
@@ -980,13 +1048,15 @@ kernel radius:        2.5 * particle_radius
 
 优先做：
 
-1. 通用 XPBD solver。
-2. spatial hash。
-3. density constraint。
-4. contact constraint。
-5. procedural soft container。
-6. pouring example。
-7. probes and logging。
+1. 确认 Taichi CUDA 运行环境，并维护 `verify_taichi.py` 作为最小 API 可用性检查。
+2. 为每个新增 Taichi API 查本地 `docs/taichi_api/` 或官方文档。
+3. 通用 XPBD solver。
+4. spatial hash。
+5. density constraint。
+6. contact constraint。
+7. procedural soft container。
+8. pouring example。
+9. probes and logging。
 
 暂缓做：
 
@@ -1000,6 +1070,7 @@ kernel radius:        2.5 * particle_radius
 
 MVP 应包含：
 
+- 基于 Taichi CUDA 的可运行仿真入口，且禁止静默 fallback 到 CPU。
 - 3D 粒子流体。
 - XPBD density constraint。
 - 一个可复用 solver。
@@ -1022,6 +1093,8 @@ MVP 不要求：
 第一周目标：
 
 - 建立项目结构。
+- 验证 Taichi 1.7.4 CUDA 运行环境，并确认 `enable_fallback=False` 下可以执行 kernel。
+- 阅读本地 Taichi API 文档入口，确认 field、kernel、GUI/GGUI 等基础能力。
 - 实现 state / solver / distance constraint。
 - 完成简单 3D 粒子可视化。
 
@@ -1054,6 +1127,7 @@ MVP 不要求：
 建议最终交付：
 
 - 可运行源码。
+- README 中说明 Taichi 版本、CUDA 运行方式和本地 API 文档位置。
 - 至少一个倒水 demo 配置。
 - 至少三组容器刚度实验。
 - 每组实验视频。
@@ -1066,6 +1140,9 @@ MVP 不要求：
 
 项目可认为成功，如果满足：
 
+- 核心仿真代码基于 Taichi CUDA 实现，并能通过最小环境验证脚本。
+- 仿真入口显式使用 CUDA，且不会静默 fallback 到 CPU。
+- 新使用的 Taichi API 已经过本地或官方文档确认。
 - 仿真主循环基于 XPBD，而不是 MPM。
 - 核心代码不绑定杯子或水。
 - 倒水场景能完整运行。
@@ -1073,4 +1150,3 @@ MVP 不要求：
 - 容器刚度参数改变后现象有明显差异。
 - 能解释倒水前后体积变化。
 - 输出结果可复现。
-
