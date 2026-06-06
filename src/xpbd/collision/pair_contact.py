@@ -28,6 +28,7 @@ class ParticlePairContactGenerator:
         particle_j: ti.i32,
         rest_distance: ti.f32,
         compliance: ti.f32,
+        damping_beta: ti.f32,
     ):
         slot = ti.atomic_add(self.contacts.contact_count[None], 1)
         if slot < self.contacts.max_contacts:
@@ -35,6 +36,7 @@ class ParticlePairContactGenerator:
             self.contacts.particle_j[slot] = particle_j
             self.contacts.rest_distance[slot] = rest_distance
             self.contacts.compliance[slot] = compliance
+            self.contacts.damping_beta[slot] = damping_beta
             self.contacts.lambda_accum[slot] = 0.0
         else:
             ti.atomic_add(self.contacts.overflow_count[None], 1)
@@ -47,6 +49,8 @@ class ParticlePairContactGenerator:
         radius_a: ti.f32,
         radius_b: ti.f32,
         compliance: ti.f32,
+        damping_beta: ti.f32,
+        ignore_same_body: ti.i32,
     ):
         n = self.state.particle_count[None]
         rest_distance = radius_a + radius_b
@@ -63,8 +67,14 @@ class ParticlePairContactGenerator:
                             emit = 1
                             if phase_a == phase_b and j <= i:
                                 emit = 0
+                            if (
+                                ignore_same_body != 0
+                                and self.state.body_id[i] >= 0
+                                and self.state.body_id[i] == self.state.body_id[j]
+                            ):
+                                emit = 0
 
                             delta = self.state.x[i] - self.state.x[j]
                             distance2 = delta.dot(delta)
                             if emit == 1 and distance2 < rest_distance2 and distance2 > eps:
-                                self._add_contact(i, j, rest_distance, compliance)
+                                self._add_contact(i, j, rest_distance, compliance, damping_beta)

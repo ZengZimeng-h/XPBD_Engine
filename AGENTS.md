@@ -33,6 +33,10 @@ Python 3.11
 taichi==1.7.4
 numpy
 pypdf
+trimesh
+scipy
+rtree
+networkx
 ```
 
 For interactive local work in PowerShell, activate the environment first. If the shell already has conda initialized, `conda activate taichi_xpbd` is enough; otherwise load the hook explicitly:
@@ -48,6 +52,14 @@ For scripted runs from Codex or non-interactive PowerShell sessions, prefer `con
 C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python verify_taichi.py
 C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python tests\smoke_xpbd_chain.py
 ```
+
+Mesh asset loading and particle sampling depend on `trimesh` and its practical helper dependencies. If the environment is missing them, install them into the dedicated environment:
+
+```powershell
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python -m pip install trimesh scipy rtree networkx
+```
+
+Use these libraries for mesh parsing, scene concatenation, surface sampling support, and solid voxelization support. Do not hand-roll GLB/OBJ parsing while these dependencies are available.
 
 Launch examples and windowed demos through this environment as well:
 

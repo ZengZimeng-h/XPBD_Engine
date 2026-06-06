@@ -27,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--iterations", type=int, default=4)
     parser.add_argument("--particle-radius", type=float, default=0.05)
     parser.add_argument("--contact-compliance", type=float, default=0.0)
+    parser.add_argument("--contact-damping-beta", type=float, default=0.0)
     parser.add_argument("--gravity-y", type=float, default=-9.81)
     return parser.parse_args()
 
@@ -44,6 +45,8 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--particle-radius must be positive")
     if args.contact_compliance < 0.0:
         raise ValueError("--contact-compliance must be non-negative")
+    if args.contact_damping_beta < 0.0:
+        raise ValueError("--contact-damping-beta must be non-negative")
 
 
 def main() -> None:
@@ -82,6 +85,7 @@ def main() -> None:
                     1.0,
                     args.particle_radius,
                     args.contact_compliance,
+                    args.contact_damping_beta,
                 )
                 max_contacts_seen = max(max_contacts_seen, contacts.count())
                 max_penetration_seen = max(
@@ -104,6 +108,7 @@ def main() -> None:
     print(f"substeps {args.substeps}")
     print(f"particle_radius {args.particle_radius}")
     print(f"contact_compliance {args.contact_compliance}")
+    print(f"contact_damping_beta {args.contact_damping_beta}")
     print(f"max_contacts_seen {max_contacts_seen}")
     print(f"contact_overflows {contacts.overflows()}")
     print(f"max_penetration_seen {max_penetration_seen:.9e}")
@@ -114,4 +119,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

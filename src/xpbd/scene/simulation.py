@@ -9,6 +9,7 @@ from xpbd.constraints.contact import ContactConstraints
 from xpbd.constraints.density import FluidDensityConstraints
 from xpbd.constraints.distance import DistanceConstraints
 from xpbd.constraints.pair_contact import ParticlePairContactConstraints
+from xpbd.constraints.shape_matching import ShapeMatchingConstraints
 from xpbd.core.config import SolverConfig
 from xpbd.core.integrator import ParticleIntegrator
 from xpbd.core.state import SimulationState
@@ -25,6 +26,7 @@ class XPBDSimulation:
         config: SolverConfig,
         *,
         distance_constraints: DistanceConstraints | None = None,
+        shape_matching_constraints: ShapeMatchingConstraints | None = None,
         grid: SpatialHash3D | None = None,
         density: FluidDensityConstraints | None = None,
         fluid_params: FluidParams | None = None,
@@ -35,12 +37,14 @@ class XPBDSimulation:
         particle_pair_contact_specs: tuple[ParticlePairContactSpec, ...] = (),
         box_colliders: tuple[BoxColliderState, ...] = (),
         controllers: tuple[SceneController, ...] = (),
+        post_predict_controllers: tuple[SceneController, ...] = (),
         grid_origin: Vec3 = (0.0, 0.0, 0.0),
         neighbor_search_radius: float = 0.0,
     ):
         self.state = state
         self.config = config
         self.distance_constraints = distance_constraints
+        self.shape_matching_constraints = shape_matching_constraints
         self.grid = grid
         self.density = density
         self.fluid_params = fluid_params
@@ -51,6 +55,7 @@ class XPBDSimulation:
         self.particle_pair_contact_specs = particle_pair_contact_specs
         self.box_colliders = box_colliders
         self.controllers = controllers
+        self.post_predict_controllers = post_predict_controllers
         self.grid_origin = grid_origin
         self.neighbor_search_radius = float(neighbor_search_radius)
         self.integrator = ParticleIntegrator(state)
@@ -97,6 +102,7 @@ class XPBDSimulation:
                 max_corner[2],
                 collider.particle_radius,
                 collider.compliance,
+                collider.damping_beta,
             )
 
         contact_count = self.contacts.count()
@@ -125,6 +131,8 @@ class XPBDSimulation:
                 spec.radius_a,
                 spec.radius_b,
                 spec.compliance,
+                spec.damping_beta,
+                1 if spec.ignore_same_body else 0,
             )
 
         contact_count = self.pair_contacts.count()
@@ -167,6 +175,8 @@ class XPBDSimulation:
             self.fluid_params.solid_phase,
             self.fluid_params.solid_particle_mass,
             self.fluid_params.solid_density_scale,
+            self.fluid_params.artificial_pressure_k,
+            self.fluid_params.artificial_pressure_delta_q,
         )
         self.density.apply_position_deltas(self.fluid_params.density_sor)
 
@@ -178,6 +188,8 @@ class XPBDSimulation:
                 controller.update(self.time_seconds, sub_dt)
 
             self.integrator.predict_positions(sub_dt, self.config.gravity_y)
+            for controller in self.post_predict_controllers:
+                controller.update(self.time_seconds, sub_dt)
 
             if self.density is not None:
                 self.density.reset_lambdas()
@@ -189,6 +201,8 @@ class XPBDSimulation:
 
             for _ in range(self.config.iterations):
                 self.solve_density_iteration(sub_dt)
+                if self.shape_matching_constraints is not None:
+                    self.shape_matching_constraints.solve()
                 if self.distance_constraints is not None:
                     self.distance_constraints.solve(sub_dt)
                 self.solve_particle_pair_contacts(sub_dt)

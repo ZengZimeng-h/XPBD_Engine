@@ -61,6 +61,7 @@ class BoxContactGenerator:
         normal: ti.template(),
         offset: ti.f32,
         compliance: ti.f32,
+        damping_beta: ti.f32,
     ):
         slot = ti.atomic_add(self.contacts.contact_count[None], 1)
         if slot < self.contacts.max_contacts:
@@ -68,6 +69,7 @@ class BoxContactGenerator:
             self.contacts.normal[slot] = normal
             self.contacts.offset[slot] = offset
             self.contacts.compliance[slot] = compliance
+            self.contacts.damping_beta[slot] = damping_beta
             self.contacts.lambda_accum[slot] = 0.0
         else:
             ti.atomic_add(self.contacts.overflow_count[None], 1)
@@ -83,6 +85,7 @@ class BoxContactGenerator:
         max_z: ti.f32,
         radius: ti.f32,
         compliance: ti.f32,
+        damping_beta: ti.f32,
     ):
         n = self.state.particle_count[None]
         lower = ti.Vector([min_x + radius, min_y + radius, min_z + radius])
@@ -132,4 +135,4 @@ class BoxContactGenerator:
                     best_offset = -upper[2]
 
                 if best_depth > 0.0:
-                    self._add_contact(i, best_normal, best_offset, compliance)
+                    self._add_contact(i, best_normal, best_offset, compliance, damping_beta)

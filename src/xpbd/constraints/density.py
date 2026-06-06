@@ -195,15 +195,20 @@ class FluidDensityConstraints:
         solid_phase: ti.i32,
         solid_particle_mass: ti.f32,
         solid_density_scale: ti.f32,
+        artificial_pressure_k: ti.f32,
+        artificial_pressure_delta_q: ti.f32,
     ):
         n = self.state.particle_count[None]
+        delta_q = artificial_pressure_delta_q * h
+        w_delta_q = self._poly6(delta_q * delta_q, h)
         for i in range(self.state.max_particles):
             self.position_delta[i] = ti.Vector([0.0, 0.0, 0.0])
             self.position_delta_count[i] = 0
 
         for i in range(self.state.max_particles):
-            if i < n and self.state.phase[i] == fluid_phase and self.delta_lambda[i] != 0.0:
-                grad_i = ti.Vector([0.0, 0.0, 0.0])
+            if i < n and self.state.phase[i] == fluid_phase:
+                correction_i = ti.Vector([0.0, 0.0, 0.0])
+                correction_i_count = 0
                 neighbor_count = self.grid.neighbor_counts[i]
 
                 for slot in range(self.grid.max_neighbors_per_particle):
@@ -212,12 +217,27 @@ class FluidDensityConstraints:
                         if self.state.phase[j] == fluid_phase:
                             r = self.state.x[i] - self.state.x[j]
                             grad = particle_mass * self._spiky_grad(r, h) / rest_density
-                            grad_i += grad
-                            correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
-                            ti.atomic_add(self.position_delta[j][0], correction_j[0])
-                            ti.atomic_add(self.position_delta[j][1], correction_j[1])
-                            ti.atomic_add(self.position_delta[j][2], correction_j[2])
-                            ti.atomic_add(self.position_delta_count[j], 1)
+                            pair_delta_lambda = self.delta_lambda[i]
+                            if artificial_pressure_k > 0.0 and w_delta_q > 0.0:
+                                # PBF artificial pressure, Eq. 13:
+                                # s_corr = -k * (W(r, h) / W(delta_q, h))^4.
+                                # This parallel scatter processes constraint i
+                                # and j separately, so each direction receives
+                                # half of s_corr; together the pair matches the
+                                # paper's lambda_i + lambda_j + s_corr term.
+                                ratio = self._poly6(r.dot(r), h) / w_delta_q
+                                ratio2 = ratio * ratio
+                                s_corr = -artificial_pressure_k * ratio2 * ratio2
+                                pair_delta_lambda += 0.5 * s_corr
+
+                            if pair_delta_lambda != 0.0:
+                                correction_j = -self.state.inv_mass[j] * grad * pair_delta_lambda
+                                correction_i += self.state.inv_mass[i] * grad * pair_delta_lambda
+                                correction_i_count = 1
+                                ti.atomic_add(self.position_delta[j][0], correction_j[0])
+                                ti.atomic_add(self.position_delta[j][1], correction_j[1])
+                                ti.atomic_add(self.position_delta[j][2], correction_j[2])
+                                ti.atomic_add(self.position_delta_count[j], 1)
                         elif self.state.phase[j] == solid_phase:
                             r = self.state.x[i] - self.state.x[j]
                             grad = (
@@ -226,18 +246,20 @@ class FluidDensityConstraints:
                                 * self._spiky_grad(r, h)
                                 / rest_density
                             )
-                            grad_i += grad
-                            correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
-                            ti.atomic_add(self.position_delta[j][0], correction_j[0])
-                            ti.atomic_add(self.position_delta[j][1], correction_j[1])
-                            ti.atomic_add(self.position_delta[j][2], correction_j[2])
-                            ti.atomic_add(self.position_delta_count[j], 1)
+                            if self.delta_lambda[i] != 0.0:
+                                correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
+                                correction_i += self.state.inv_mass[i] * grad * self.delta_lambda[i]
+                                correction_i_count = 1
+                                ti.atomic_add(self.position_delta[j][0], correction_j[0])
+                                ti.atomic_add(self.position_delta[j][1], correction_j[1])
+                                ti.atomic_add(self.position_delta[j][2], correction_j[2])
+                                ti.atomic_add(self.position_delta_count[j], 1)
 
-                correction_i = self.state.inv_mass[i] * grad_i * self.delta_lambda[i]
-                ti.atomic_add(self.position_delta[i][0], correction_i[0])
-                ti.atomic_add(self.position_delta[i][1], correction_i[1])
-                ti.atomic_add(self.position_delta[i][2], correction_i[2])
-                ti.atomic_add(self.position_delta_count[i], 1)
+                if correction_i_count > 0:
+                    ti.atomic_add(self.position_delta[i][0], correction_i[0])
+                    ti.atomic_add(self.position_delta[i][1], correction_i[1])
+                    ti.atomic_add(self.position_delta[i][2], correction_i[2])
+                    ti.atomic_add(self.position_delta_count[i], 1)
 
     @ti.kernel
     def apply_position_deltas(self, density_sor: ti.f32):

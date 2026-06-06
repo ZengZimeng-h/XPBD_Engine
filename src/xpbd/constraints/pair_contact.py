@@ -27,6 +27,7 @@ class ParticlePairContactConstraints:
         self.particle_j = ti.field(dtype=ti.i32, shape=self.max_contacts)
         self.rest_distance = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.compliance = ti.field(dtype=ti.f32, shape=self.max_contacts)
+        self.damping_beta = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.lambda_accum = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.position_delta = ti.Vector.field(3, dtype=ti.f32, shape=self.state.max_particles)
         self.position_delta_count = ti.field(dtype=ti.i32, shape=self.state.max_particles)
@@ -43,6 +44,7 @@ class ParticlePairContactConstraints:
             self.particle_j[c] = 0
             self.rest_distance[c] = 0.0
             self.compliance[c] = 0.0
+            self.damping_beta[c] = 0.0
             self.lambda_accum[c] = 0.0
 
         for i in range(self.state.max_particles):
@@ -80,11 +82,23 @@ class ParticlePairContactConstraints:
                     normal = delta / distance
                     constraint_value = distance - self.rest_distance[c]
                     alpha = self.compliance[c] / (dt * dt)
-                    denominator = wi + wj + alpha
+                    beta_tilde = dt * dt * self.damping_beta[c]
+                    gamma = alpha * beta_tilde / dt
+                    grad_dot_dx = normal.dot(
+                        (self.state.x[i] - self.state.x_prev[i])
+                        - (self.state.x[j] - self.state.x_prev[j])
+                    )
+                    grad_sum = wi + wj
+                    denominator = (1.0 + gamma) * grad_sum + alpha
 
                     if denominator > 0.0:
+                        # XPBD Sec. 5 damping is folded into the same
+                        # unilateral delta-lambda update, then clamped so
+                        # contact never pulls particles together.
                         delta_lambda = (
-                            -constraint_value - alpha * self.lambda_accum[c]
+                            -constraint_value
+                            - alpha * self.lambda_accum[c]
+                            - gamma * grad_dot_dx
                         ) / denominator
                         lambda_old = self.lambda_accum[c]
                         lambda_new = ti.max(lambda_old + delta_lambda, 0.0)

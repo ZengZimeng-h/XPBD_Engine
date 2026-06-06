@@ -23,6 +23,7 @@ class ContactConstraints:
         self.normal = ti.Vector.field(3, dtype=ti.f32, shape=self.max_contacts)
         self.offset = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.compliance = ti.field(dtype=ti.f32, shape=self.max_contacts)
+        self.damping_beta = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.lambda_accum = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.overflow_count = ti.field(dtype=ti.i32, shape=())
 
@@ -36,6 +37,7 @@ class ContactConstraints:
             self.normal[c] = zero
             self.offset[c] = 0.0
             self.compliance[c] = 0.0
+            self.damping_beta[c] = 0.0
             self.lambda_accum[c] = 0.0
 
     @ti.kernel
@@ -46,12 +48,20 @@ class ContactConstraints:
                 i = self.particle[c]
                 w = self.state.inv_mass[i]
                 alpha = self.compliance[c] / (dt * dt)
+                beta_tilde = dt * dt * self.damping_beta[c]
+                gamma = alpha * beta_tilde / dt
                 constraint_value = self.normal[c].dot(self.state.x[i]) - self.offset[c]
-                denominator = w + alpha
+                grad_dot_dx = self.normal[c].dot(self.state.x[i] - self.state.x_prev[i])
+                denominator = (1.0 + gamma) * w + alpha
 
                 if denominator > 0.0:
+                    # XPBD Sec. 5 damping acts along the contact normal. The
+                    # accumulated multiplier is still clamped for unilateral
+                    # non-penetration.
                     delta_lambda = (
-                        -constraint_value - alpha * self.lambda_accum[c]
+                        -constraint_value
+                        - alpha * self.lambda_accum[c]
+                        - gamma * grad_dot_dx
                     ) / denominator
                     lambda_old = self.lambda_accum[c]
                     lambda_new = ti.max(lambda_old + delta_lambda, 0.0)
@@ -75,4 +85,3 @@ class ContactConstraints:
 
     def overflows(self) -> int:
         return int(self.overflow_count[None])
-

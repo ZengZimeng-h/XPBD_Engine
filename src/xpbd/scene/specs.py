@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Sequence
 
 from xpbd.core.config import SolverConfig
@@ -30,6 +31,17 @@ class EntityHandle:
 
     name: str
     range: ParticleRange | None = None
+
+
+@dataclass(frozen=True)
+class AssetTransform:
+    """Initial transform and optional kinematic velocities for mesh assets."""
+
+    translation: Vec3 = (0.0, 0.0, 0.0)
+    rotation_euler: Vec3 = (0.0, 0.0, 0.0)
+    scale: float | Vec3 = 1.0
+    linear_velocity: Vec3 = (0.0, 0.0, 0.0)
+    angular_velocity: Vec3 = (0.0, 0.0, 0.0)
 
 
 @dataclass
@@ -77,6 +89,8 @@ class FluidBlockSpec:
     rest_density: float | None = None
     density_sor: float = 1.0
     density_damping_beta: float = 0.0
+    artificial_pressure_k: float = 1.0e-5
+    artificial_pressure_delta_q: float = 0.1
     phase: int = 1
 
 
@@ -90,8 +104,25 @@ class ElasticBoxSpec:
     particle_mass: float
     stretch_compliance: float
     bend_compliance: float
+    stretch_damping_beta: float = 0.0
+    bend_damping_beta: float = 0.0
     phase: int = 2
     fix_bottom: bool = True
+
+
+@dataclass(frozen=True)
+class ShapeMatchingAssetSpec:
+    """Mesh asset sampled to particles and constrained by UPP shape matching."""
+
+    path: str | Path
+    sampling_mode: str
+    spacing: float
+    particle_mass: float
+    particle_radius: float
+    phase: int = 2
+    motion: str = "dynamic"
+    transform: AssetTransform = field(default_factory=AssetTransform)
+    shape_matching_stiffness: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -102,6 +133,7 @@ class StaticBoxColliderSpec:
     max_corner: Vec3
     particle_radius: float
     compliance: float = 0.0
+    damping_beta: float = 0.0
 
 
 @dataclass
@@ -127,6 +159,7 @@ class KinematicBoxColliderSpec:
     max_corner: Vec3
     particle_radius: float
     compliance: float = 0.0
+    damping_beta: float = 0.0
     linear_velocity: Vec3 = (0.0, 0.0, 0.0)
 
 
@@ -138,6 +171,7 @@ class BoxColliderState:
     local_max_corner: Vec3
     particle_radius: float
     compliance: float
+    damping_beta: float = 0.0
     transform: KinematicTransform = field(default_factory=KinematicTransform)
 
     @property
@@ -165,6 +199,7 @@ class DistanceConstraintSpec:
     particle_j: Sequence[int]
     rest_lengths: Sequence[float]
     compliances: Sequence[float]
+    damping_betas: Sequence[float] | None = None
     colors: Sequence[int] | None = None
 
 
@@ -177,6 +212,16 @@ class ParticlePairContactSpec:
     radius_a: float
     radius_b: float
     compliance: float = 0.0
+    damping_beta: float = 0.0
+    ignore_same_body: bool = True
+
+
+@dataclass(frozen=True)
+class ShapeMatchingConstraintSpec:
+    """One shape-matching group over a contiguous particle range."""
+
+    particle_range: ParticleRange
+    stiffness: float
 
 
 @dataclass(frozen=True)
@@ -197,6 +242,8 @@ class FluidParams:
     density_compliance: float
     density_sor: float
     density_damping_beta: float
+    artificial_pressure_k: float
+    artificial_pressure_delta_q: float
     phase: int
     rest_density: float
     particle_ranges: tuple[ParticleRange, ...]

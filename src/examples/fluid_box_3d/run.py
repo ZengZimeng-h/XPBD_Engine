@@ -27,7 +27,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--kernel-radius", type=float, default=0.16)
     parser.add_argument("--density-compliance", type=float, default=1.0e-8)
     parser.add_argument("--density-damping-beta", type=float, default=0.0)
+    parser.add_argument("--artificial-pressure-k", type=float, default=1.0e-5)
+    parser.add_argument("--artificial-pressure-delta-q", type=float, default=0.1)
     parser.add_argument("--contact-compliance", type=float, default=0.0)
+    parser.add_argument("--contact-damping-beta", type=float, default=0.0)
     parser.add_argument("--dt", type=float, default=1.0 / 120.0)
     parser.add_argument("--substeps", type=int, default=1)
     parser.add_argument("--iterations", type=int, default=4)
@@ -56,8 +59,14 @@ def validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--density-compliance must be non-negative")
     if args.density_damping_beta < 0.0:
         raise ValueError("--density-damping-beta must be non-negative")
+    if args.artificial_pressure_k < 0.0:
+        raise ValueError("--artificial-pressure-k must be non-negative")
+    if args.artificial_pressure_delta_q <= 0.0:
+        raise ValueError("--artificial-pressure-delta-q must be positive")
     if args.contact_compliance < 0.0:
         raise ValueError("--contact-compliance must be non-negative")
+    if args.contact_damping_beta < 0.0:
+        raise ValueError("--contact-damping-beta must be non-negative")
     if args.dt <= 0.0:
         raise ValueError("--dt must be positive")
     if args.substeps < 1:
@@ -99,6 +108,8 @@ def main() -> None:
         kernel_radius=args.kernel_radius,
         density_compliance=args.density_compliance,
         density_damping_beta=args.density_damping_beta,
+        artificial_pressure_k=args.artificial_pressure_k,
+        artificial_pressure_delta_q=args.artificial_pressure_delta_q,
         name="fluid_block",
     )
     scene.add_static_box_collider(
@@ -106,6 +117,7 @@ def main() -> None:
         max_corner=(1.0, 1.0, 1.0),
         particle_radius=args.particle_radius,
         compliance=args.contact_compliance,
+        damping_beta=args.contact_damping_beta,
     )
     scene.build()
 
@@ -136,6 +148,9 @@ def main() -> None:
     print(f"iterations {args.iterations}")
     print(f"substeps {args.substeps}")
     print(f"density_damping_beta {args.density_damping_beta:.6e}")
+    print(f"artificial_pressure_k {args.artificial_pressure_k:.6e}")
+    print(f"artificial_pressure_delta_q {args.artificial_pressure_delta_q:.6e}")
+    print(f"contact_damping_beta {args.contact_damping_beta:.6e}")
     print(f"rest_density {rest_density:.6f}")
     print(f"avg_density {density_stats['avg_density']:.6f}")
     print(f"avg_density_error {density_stats['avg_density_error']:.6e}")

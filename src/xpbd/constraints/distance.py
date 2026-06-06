@@ -26,6 +26,7 @@ class DistanceConstraints:
         self.color = ti.field(dtype=ti.i32, shape=self.max_constraints)
         self.rest_length = ti.field(dtype=ti.f32, shape=self.max_constraints)
         self.compliance = ti.field(dtype=ti.f32, shape=self.max_constraints)
+        self.damping_beta = ti.field(dtype=ti.f32, shape=self.max_constraints)
         self.lambda_accum = ti.field(dtype=ti.f32, shape=self.max_constraints)
 
     @ti.kernel
@@ -37,6 +38,7 @@ class DistanceConstraints:
             self.color[c] = 0
             self.rest_length[c] = 0.0
             self.compliance[c] = 0.0
+            self.damping_beta[c] = 0.0
             self.lambda_accum[c] = 0.0
 
     @ti.kernel
@@ -72,11 +74,23 @@ class DistanceConstraints:
                     grad_i = delta / length
                     constraint_value = length - self.rest_length[c]
                     alpha = self.compliance[c] / (dt * dt)
-                    denominator = wi + wj + alpha
+                    beta_tilde = dt * dt * self.damping_beta[c]
+                    gamma = alpha * beta_tilde / dt
+                    grad_dot_dx = grad_i.dot(
+                        (self.state.x[i] - self.state.x_prev[i])
+                        - (self.state.x[j] - self.state.x_prev[j])
+                    )
+                    grad_sum = wi + wj
+                    denominator = (1.0 + gamma) * grad_sum + alpha
 
                     if denominator > 0.0:
+                        # XPBD Sec. 5, Eq. 26 adds Rayleigh damping along
+                        # grad C. With damping_beta=0 this reduces exactly to
+                        # the standard compliant distance update.
                         delta_lambda = (
-                            -constraint_value - alpha * self.lambda_accum[c]
+                            -constraint_value
+                            - alpha * self.lambda_accum[c]
+                            - gamma * grad_dot_dx
                         ) / denominator
                         correction = grad_i * delta_lambda
                         self.state.x[i] += wi * correction

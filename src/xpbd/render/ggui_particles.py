@@ -20,6 +20,7 @@ class ParticleRenderConfig:
     camera_up: tuple[float, float, float] = (0.0, 1.0, 0.0)
     particle_radius: float = 0.025
     particle_color: tuple[float, float, float] = (0.2, 0.55, 1.0)
+    particle_opacity: float = 1.0
     ambient_light: tuple[float, float, float] = (0.25, 0.25, 0.25)
     point_light_position: tuple[float, float, float] = (2.0, 3.0, 2.0)
     point_light_color: tuple[float, float, float] = (1.0, 1.0, 1.0)
@@ -91,11 +92,19 @@ class GGUIParticleRenderer:
         particle_count: int,
         radius: float | None = None,
         color: tuple[float, float, float] | None = None,
+        opacity: float | None = None,
     ) -> None:
+        rgb = self.config.particle_color if color is None else color
+        alpha = self.config.particle_opacity if opacity is None else opacity
         self.scene.particles(
             centers,
             radius=self.config.particle_radius if radius is None else radius,
-            color=self.config.particle_color if color is None else color,
+            color=(
+                rgb[0],
+                rgb[1],
+                rgb[2],
+                max(0.0, min(1.0, alpha)),
+            ),
             index_count=particle_count,
         )
 

@@ -57,14 +57,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--kernel-radius", type=float, default=0.15)
     parser.add_argument("--density-compliance", type=float, default=1.0e-4)
     parser.add_argument("--density-damping-beta", type=float, default=0.0)
+    parser.add_argument("--artificial-pressure-k", type=float, default=1.0e-5)
+    parser.add_argument("--artificial-pressure-delta-q", type=float, default=0.1)
     parser.add_argument("--density-sor", type=float, default=1.0)
     parser.add_argument("--rest-density", type=float, default=None)
     parser.add_argument("--box-spacing", type=float, default=0.08333333333333333)
     parser.add_argument("--solid-radius", type=float, default=0.055)
+    parser.add_argument("--solid-opacity", type=float, default=0.5)
     parser.add_argument("--solid-mass", type=float, default=2.0)
     parser.add_argument("--stretch-compliance", type=float, default=1.0e-8)
     parser.add_argument("--bend-compliance", type=float, default=1.0e-7)
     parser.add_argument("--contact-compliance", type=float, default=0.0)
+    parser.add_argument("--stretch-damping-beta", type=float, default=0.0)
+    parser.add_argument("--bend-damping-beta", type=float, default=0.0)
+    parser.add_argument("--contact-damping-beta", type=float, default=0.0)
     parser.add_argument("--solid-density-scale", type=float, default=1.0)
     parser.add_argument("--grid-x", type=int, default=12)
     parser.add_argument("--grid-y", type=int, default=16)
@@ -105,18 +111,26 @@ def validate_args(args: argparse.Namespace) -> None:
     for name in (
         "density_compliance",
         "density_damping_beta",
+        "artificial_pressure_k",
         "stretch_compliance",
         "bend_compliance",
         "contact_compliance",
+        "stretch_damping_beta",
+        "bend_damping_beta",
+        "contact_damping_beta",
     ):
         if getattr(args, name) < 0.0:
             raise ValueError(f"--{name.replace('_', '-')} must be non-negative")
     if args.density_sor <= 0.0:
         raise ValueError("--density-sor must be positive")
+    if args.artificial_pressure_delta_q <= 0.0:
+        raise ValueError("--artificial-pressure-delta-q must be positive")
     if args.rest_density is not None and args.rest_density <= 0.0:
         raise ValueError("--rest-density must be positive")
     if args.solid_density_scale < 0.0:
         raise ValueError("--solid-density-scale must be non-negative")
+    if args.solid_opacity < 0.0 or args.solid_opacity > 1.0:
+        raise ValueError("--solid-opacity must be between 0 and 1")
     if args.max_particles_per_cell < 1:
         raise ValueError("--max-particles-per-cell must be positive")
     if args.max_neighbors < 1:
@@ -159,6 +173,8 @@ def build_fluid_elastic_scene(args: argparse.Namespace) -> BuiltFluidElasticScen
         particle_mass=args.solid_mass,
         stretch_compliance=args.stretch_compliance,
         bend_compliance=args.bend_compliance,
+        stretch_damping_beta=args.stretch_damping_beta,
+        bend_damping_beta=args.bend_damping_beta,
         phase=ELASTIC_PHASE,
         fix_bottom=True,
         name="elastic_open_box",
@@ -172,6 +188,8 @@ def build_fluid_elastic_scene(args: argparse.Namespace) -> BuiltFluidElasticScen
         kernel_radius=args.kernel_radius,
         density_compliance=args.density_compliance,
         density_damping_beta=args.density_damping_beta,
+        artificial_pressure_k=args.artificial_pressure_k,
+        artificial_pressure_delta_q=args.artificial_pressure_delta_q,
         rest_density=args.rest_density,
         density_sor=args.density_sor,
         phase=FLUID_PHASE,
@@ -188,12 +206,14 @@ def build_fluid_elastic_scene(args: argparse.Namespace) -> BuiltFluidElasticScen
         radius_a=args.fluid_radius,
         radius_b=args.solid_radius,
         compliance=args.contact_compliance,
+        damping_beta=args.contact_damping_beta,
     )
     scene.add_static_box_collider(
         min_corner=(0.0, 0.0, 0.0),
         max_corner=(1.0, 1.6, 1.0),
         particle_radius=args.fluid_radius,
         compliance=0.0,
+        damping_beta=args.contact_damping_beta,
         name="wide_safety_bounds",
     )
     scene.build()
@@ -236,6 +256,7 @@ def draw_scene(
         elastic_range.count,
         radius=args.solid_radius * 0.55,
         color=(0.92, 0.64, 0.22),
+        opacity=args.solid_opacity,
     )
     renderer.draw_particle_field(
         fluid_buffer.centers,
@@ -356,8 +377,13 @@ def main() -> None:
     print(f"stretch_compliance {args.stretch_compliance:.6e}")
     print(f"bend_compliance {args.bend_compliance:.6e}")
     print(f"contact_compliance {args.contact_compliance:.6e}")
+    print(f"stretch_damping_beta {args.stretch_damping_beta:.6e}")
+    print(f"bend_damping_beta {args.bend_damping_beta:.6e}")
+    print(f"contact_damping_beta {args.contact_damping_beta:.6e}")
     print(f"density_sor {args.density_sor:.6e}")
     print(f"density_damping_beta {args.density_damping_beta:.6e}")
+    print(f"artificial_pressure_k {args.artificial_pressure_k:.6e}")
+    print(f"artificial_pressure_delta_q {args.artificial_pressure_delta_q:.6e}")
     print(f"solid_density_scale {args.solid_density_scale:.6e}")
     print(f"rest_density {built.rest_density:.6f}")
     print(f"avg_density_error {density_stats['avg_density_error']:.6e}")
