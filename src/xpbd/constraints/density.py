@@ -12,10 +12,11 @@ class FluidDensityConstraints:
 
     Unified Particle Physics treats fluid density as a constraint of the form
     rho_i / rho_0 - 1 <= 0. XPBD supplies the compliant delta-lambda update.
-    For CUDA parallelism this class follows the common PBF/Jacobi split:
-    compute per-particle delta lambdas first, then apply position deltas from
-    the current iteration's lambdas. This is a documented parallel adaptation
-    of the paper constraint update, not a separate MPM-style solver.
+    For CUDA parallelism this class follows UPP's particle/constraint
+    batching: compute per-fluid-constraint delta lambdas first, scatter the
+    resulting mass-weighted position deltas to all affected fluid and solid
+    particles, then apply UPP constraint averaging/SOR. This is a documented
+    parallel adaptation of the paper update, not a separate MPM-style solver.
     """
 
     def __init__(self, state: SimulationState, grid: SpatialHash3D):
@@ -26,6 +27,7 @@ class FluidDensityConstraints:
         self.lambda_accum = ti.field(dtype=ti.f32, shape=self.state.max_particles)
         self.delta_lambda = ti.field(dtype=ti.f32, shape=self.state.max_particles)
         self.position_delta = ti.Vector.field(3, dtype=ti.f32, shape=self.state.max_particles)
+        self.position_delta_count = ti.field(dtype=ti.i32, shape=self.state.max_particles)
 
     @ti.func
     def _poly6(self, r2: ti.f32, h: ti.f32) -> ti.f32:
@@ -60,20 +62,38 @@ class FluidDensityConstraints:
                 self.delta_lambda[i] = 0.0
 
     @ti.kernel
-    def compute_densities(self, particle_mass: ti.f32, h: ti.f32):
+    def compute_densities(
+        self,
+        particle_mass: ti.f32,
+        h: ti.f32,
+        fluid_phase: ti.i32,
+        solid_phase: ti.i32,
+        solid_particle_mass: ti.f32,
+        solid_density_scale: ti.f32,
+    ):
         n = self.state.particle_count[None]
         for i in range(self.state.max_particles):
-            if i < n:
+            if i < n and self.state.phase[i] == fluid_phase:
                 rho = particle_mass * self._poly6(0.0, h)
                 neighbor_count = self.grid.neighbor_counts[i]
                 for slot in range(self.grid.max_neighbors_per_particle):
                     if slot < neighbor_count:
                         j = self.grid.neighbors[i, slot]
-                        r = self.state.x[i] - self.state.x[j]
-                        rho += particle_mass * self._poly6(r.dot(r), h)
+                        if self.state.phase[j] == fluid_phase:
+                            r = self.state.x[i] - self.state.x[j]
+                            rho += particle_mass * self._poly6(r.dot(r), h)
+                        elif self.state.phase[j] == solid_phase:
+                            r = self.state.x[i] - self.state.x[j]
+                            rho += (
+                                solid_density_scale
+                                * solid_particle_mass
+                                * self._poly6(r.dot(r), h)
+                            )
                 self.density[i] = rho
             else:
                 self.density[i] = 0.0
+                self.constraint_value[i] = 0.0
+                self.delta_lambda[i] = 0.0
 
     @ti.kernel
     def compute_lambdas(
@@ -83,28 +103,59 @@ class FluidDensityConstraints:
         particle_mass: ti.f32,
         h: ti.f32,
         compliance: ti.f32,
+        damping_beta: ti.f32,
+        fluid_phase: ti.i32,
+        solid_phase: ti.i32,
+        solid_particle_mass: ti.f32,
+        solid_density_scale: ti.f32,
     ):
         n = self.state.particle_count[None]
         alpha = compliance / (dt * dt)
+        beta_tilde = dt * dt * damping_beta
+        gamma = alpha * beta_tilde / dt
 
         for i in range(self.state.max_particles):
-            if i < n:
+            if i < n and self.state.phase[i] == fluid_phase:
                 rho = particle_mass * self._poly6(0.0, h)
                 grad_i = ti.Vector([0.0, 0.0, 0.0])
                 grad_sum = 0.0
+                grad_dot_dx = 0.0
                 neighbor_count = self.grid.neighbor_counts[i]
 
                 for slot in range(self.grid.max_neighbors_per_particle):
                     if slot < neighbor_count:
                         j = self.grid.neighbors[i, slot]
-                        r = self.state.x[i] - self.state.x[j]
-                        rho += particle_mass * self._poly6(r.dot(r), h)
+                        if self.state.phase[j] == fluid_phase:
+                            r = self.state.x[i] - self.state.x[j]
+                            rho += particle_mass * self._poly6(r.dot(r), h)
 
-                        grad_j = particle_mass * self._spiky_grad(r, h) / rest_density
-                        grad_i += grad_j
-                        grad_sum += self.state.inv_mass[j] * grad_j.dot(grad_j)
+                            grad_j = particle_mass * self._spiky_grad(r, h) / rest_density
+                            grad_i += grad_j
+                            grad_sum += self.state.inv_mass[j] * grad_j.dot(grad_j)
+                            grad_dot_dx += (-grad_j).dot(
+                                self.state.x[j] - self.state.x_prev[j]
+                            )
+                        elif self.state.phase[j] == solid_phase:
+                            r = self.state.x[i] - self.state.x[j]
+                            rho += (
+                                solid_density_scale
+                                * solid_particle_mass
+                                * self._poly6(r.dot(r), h)
+                            )
+                            grad_solid = (
+                                solid_density_scale
+                                * solid_particle_mass
+                                * self._spiky_grad(r, h)
+                                / rest_density
+                            )
+                            grad_i += grad_solid
+                            grad_sum += self.state.inv_mass[j] * grad_solid.dot(grad_solid)
+                            grad_dot_dx += (-grad_solid).dot(
+                                self.state.x[j] - self.state.x_prev[j]
+                            )
 
                 grad_sum += self.state.inv_mass[i] * grad_i.dot(grad_i)
+                grad_dot_dx += grad_i.dot(self.state.x[i] - self.state.x_prev[i])
                 c = rho / rest_density - 1.0
                 if c < 0.0:
                     c = 0.0
@@ -114,9 +165,16 @@ class FluidDensityConstraints:
                 self.delta_lambda[i] = 0.0
 
                 if c > 0.0:
-                    denominator = grad_sum + alpha
+                    # XPBD Sec. 5, Eq. 26: optional Rayleigh-style
+                    # constraint damping. This is not a global velocity
+                    # attenuation; the damping term acts along grad C and is
+                    # folded into the same compliant density update.
+                    damping_term = gamma * grad_dot_dx
+                    denominator = (1.0 + gamma) * grad_sum + alpha
                     if denominator > 0.0:
-                        dl = (-c - alpha * self.lambda_accum[i]) / denominator
+                        dl = (
+                            -c - alpha * self.lambda_accum[i] - damping_term
+                        ) / denominator
                         self.delta_lambda[i] = dl
                         self.lambda_accum[i] += dl
                 else:
@@ -125,30 +183,70 @@ class FluidDensityConstraints:
                 self.density[i] = 0.0
                 self.constraint_value[i] = 0.0
                 self.delta_lambda[i] = 0.0
+                self.lambda_accum[i] = 0.0
 
     @ti.kernel
-    def compute_position_deltas(self, rest_density: ti.f32, particle_mass: ti.f32, h: ti.f32):
+    def compute_position_deltas(
+        self,
+        rest_density: ti.f32,
+        particle_mass: ti.f32,
+        h: ti.f32,
+        fluid_phase: ti.i32,
+        solid_phase: ti.i32,
+        solid_particle_mass: ti.f32,
+        solid_density_scale: ti.f32,
+    ):
         n = self.state.particle_count[None]
         for i in range(self.state.max_particles):
-            if i < n:
-                delta = ti.Vector([0.0, 0.0, 0.0])
+            self.position_delta[i] = ti.Vector([0.0, 0.0, 0.0])
+            self.position_delta_count[i] = 0
+
+        for i in range(self.state.max_particles):
+            if i < n and self.state.phase[i] == fluid_phase and self.delta_lambda[i] != 0.0:
+                grad_i = ti.Vector([0.0, 0.0, 0.0])
                 neighbor_count = self.grid.neighbor_counts[i]
 
                 for slot in range(self.grid.max_neighbors_per_particle):
                     if slot < neighbor_count:
                         j = self.grid.neighbors[i, slot]
-                        r = self.state.x[i] - self.state.x[j]
-                        grad = particle_mass * self._spiky_grad(r, h) / rest_density
-                        delta += (self.delta_lambda[i] + self.delta_lambda[j]) * grad
+                        if self.state.phase[j] == fluid_phase:
+                            r = self.state.x[i] - self.state.x[j]
+                            grad = particle_mass * self._spiky_grad(r, h) / rest_density
+                            grad_i += grad
+                            correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
+                            ti.atomic_add(self.position_delta[j][0], correction_j[0])
+                            ti.atomic_add(self.position_delta[j][1], correction_j[1])
+                            ti.atomic_add(self.position_delta[j][2], correction_j[2])
+                            ti.atomic_add(self.position_delta_count[j], 1)
+                        elif self.state.phase[j] == solid_phase:
+                            r = self.state.x[i] - self.state.x[j]
+                            grad = (
+                                solid_density_scale
+                                * solid_particle_mass
+                                * self._spiky_grad(r, h)
+                                / rest_density
+                            )
+                            grad_i += grad
+                            correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
+                            ti.atomic_add(self.position_delta[j][0], correction_j[0])
+                            ti.atomic_add(self.position_delta[j][1], correction_j[1])
+                            ti.atomic_add(self.position_delta[j][2], correction_j[2])
+                            ti.atomic_add(self.position_delta_count[j], 1)
 
-                self.position_delta[i] = self.state.inv_mass[i] * delta
-            else:
-                self.position_delta[i] = ti.Vector([0.0, 0.0, 0.0])
+                correction_i = self.state.inv_mass[i] * grad_i * self.delta_lambda[i]
+                ti.atomic_add(self.position_delta[i][0], correction_i[0])
+                ti.atomic_add(self.position_delta[i][1], correction_i[1])
+                ti.atomic_add(self.position_delta[i][2], correction_i[2])
+                ti.atomic_add(self.position_delta_count[i], 1)
 
     @ti.kernel
-    def apply_position_deltas(self):
+    def apply_position_deltas(self, density_sor: ti.f32):
         n = self.state.particle_count[None]
         for i in range(self.state.max_particles):
-            if i < n and self.state.inv_mass[i] > 0.0:
-                self.state.x[i] += self.position_delta[i]
-
+            count = self.position_delta_count[i]
+            if i < n and self.state.inv_mass[i] > 0.0 and count > 0:
+                # UPP Sec. 4 constraint averaging divides the accumulated
+                # parallel delta by the number of constraints affecting the
+                # particle, then applies the global SOR factor omega.
+                scale = density_sor / ti.cast(count, ti.f32)
+                self.state.x[i] += self.position_delta[i] * scale

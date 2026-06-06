@@ -10,8 +10,29 @@
 - `AGENTS.md` 项目开发约定。
 - CUDA-first 的 `verify_taichi.py` 环境验证脚本。
 - 总体工程规划文档：`docs/3d_xpbd_simulation_plan.md`。
+- XPBD 粒子状态、积分器、distance/density/contact constraints、3D spatial hash。
+- Taichi GGUI 粒子渲染。
+- 轻量 XPBD-only 场景层：`Scene + XPBDSimulation + Specs + ParticleRange`。
+- phase-aware density，支持 fluid particles 与非 fluid particles 共存。
+- 通用 scene-level stats：density、contact、spatial hash。
+- 第一版 kinematic box collider 和 controller。
+- 第一版通用弹性开口盒：procedural particle shell、stretch distance constraints、bend-distance 稳定项和可调 compliance。
+- 第一版 phase-filtered 粒子-粒子 pair contact，用于流体粒子和弹性体粒子的非穿透耦合。
+- `fluid_elastic_box_3d` example：流体块落入弹性盒，并输出接触、密度、形变和 overflow 统计。
 
-接下来进入代码实现阶段。实现目标不是直接写完整倒水场景，而是先完成可验证、可扩展的 CUDA Taichi XPBD 最小闭环。
+当前阶段已经不再是从零搭建最小闭环，而是把已验证的底层模块收拢成可复用仿真入口，并开始补齐倒水所需的通用场景能力。外部示例应逐步从手写 solver loop 迁移到：
+
+```python
+scene = Scene(SceneConfig(...))
+scene.add_fluid_block(...)
+scene.add_static_box_collider(...)
+scene.build()
+scene.step()
+```
+
+这样倒水场景后续只负责组装 specs 和 controllers，不需要重复写每一步 XPBD 时序。
+
+当前按用户选择先跳过粒子-面或 SDF contact，优先完成粒子壳版本的完整倒水控制：复用已有 pair contact、固体边界粒子密度支持、phase 分色渲染，并在 `src/examples/pouring_cups_3d/` 中用 example-level keyframe tilt driver 组装双容器倒水。后续若低分辨率漏粒子成为主要瓶颈，再补连续面或 SDF contact。
 
 ## 2. 实现原则
 
@@ -49,6 +70,15 @@ docs/taichi_api/
 - solver
 
 杯子倒水只放在 `src/examples/pouring_cups_3d/`。
+
+高层场景 API 采用 XPBD-only 轻量结构，不引入 Genesis 风格多 solver/coupler 体系：
+
+```text
+Scene            用户组装入口：add/build/step
+XPBDSimulation   唯一步进器：调度 XPBD 子步、约束迭代、接触和邻居表
+EntitySpec       build 前的对象描述
+ParticleRange    build 后对象在全局 SimulationState 中的粒子范围
+```
 
 ### 2.4 高频逻辑进入 Taichi kernel
 
@@ -286,6 +316,17 @@ max_grid_cells
 - 高刚度参数下容器近似刚体。
 - 低刚度参数下容器明显变形。
 - 容器不应数值爆炸。
+- 当前第一版已通过 `tests/smoke_fluid_elastic_box.py` 对比硬/软弹性盒形变量；弯曲稳定项采用二跳 distance constraints，后续可替换或补充真实 dihedral bending / shape matching。
+
+## 9.4 当前实现记录
+
+当前实现采用轻量 `ElasticBoxSpec`，由 `Scene.add_elastic_box(...)` 生成开口盒粒子壳。内部约束全部仍是 XPBD distance constraints：
+
+- 一跳邻边：stretch constraints。
+- 表面对角线：shear 稳定。
+- 二跳邻边：bend-distance 稳定，属于对薄壳 bending 的工程近似。
+
+build 阶段使用贪心图着色，为 distance constraints 分配 color batch，避免同一 batch 中两个约束写同一个粒子。该处理保持了 XPBD distance update 的公式，只改变 CUDA 并行调度。
 
 ## 10. Milestone 7: 倒水场景
 
@@ -308,6 +349,23 @@ max_grid_cells
 - 可以调节容器弹性系数。
 - 软容器下能看到形变影响倒水行为。
 - 可以导出视频或帧序列。
+
+### 10.4 前置场景
+
+完整双容器倒水之前，当前已经新增 `src/examples/fluid_elastic_box_3d/run.py`：
+
+```powershell
+python src\examples\fluid_elastic_box_3d\run.py
+python src\examples\fluid_elastic_box_3d\run.py --stretch-compliance 1e-5 --bend-compliance 1e-4
+```
+
+该场景验证三件事：
+
+- 流体 density constraints 可以和弹性体 distance constraints 共存。
+- phase-filtered pair contact 可以生成流固非穿透约束。
+- 软盒比硬盒产生更大形变。
+
+当前限制：接触是点粒子壳接触，不是连续面接触；低分辨率下仍可能漏粒子。按当前开发决策，先跳过粒子-面或 SDF contact，新增 `src/examples/pouring_cups_3d/run.py` 验证粒子壳版本的双容器倒水；后续如果漏粒子影响实验结论，再回到连续接触能力。
 
 ## 11. Milestone 8: 实验统计
 
@@ -370,4 +428,3 @@ max_grid_cells
 ```
 
 这个画面出现后，再进入流体和容器。否则直接做倒水会把 solver、碰撞、流体、渲染和场景控制的问题全部混在一起。
-

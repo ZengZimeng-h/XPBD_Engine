@@ -9,12 +9,17 @@ from xpbd.core.state import SimulationState
 class DistanceConstraints:
     """Preallocated XPBD distance constraints."""
 
-    def __init__(self, max_constraints: int, state: SimulationState):
+    def __init__(
+        self,
+        max_constraints: int,
+        state: SimulationState,
+        color_count: int = 2,
+    ):
         self.max_constraints = int(max_constraints)
         self.state = state
         # Graph colors preserve XPBD's Gauss-Seidel update while avoiding
         # parallel CUDA writes to the same particle inside one color batch.
-        self.color_count = 2
+        self.color_count = max(1, int(color_count))
         self.constraint_count = ti.field(dtype=ti.i32, shape=())
         self.particle_i = ti.field(dtype=ti.i32, shape=self.max_constraints)
         self.particle_j = ti.field(dtype=ti.i32, shape=self.max_constraints)

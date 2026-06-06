@@ -17,7 +17,7 @@ def run_example() -> dict[str, str]:
         sys.executable,
         str(EXAMPLE),
         "--steps",
-        "30",
+        "60",
         "--iterations",
         "4",
     ]

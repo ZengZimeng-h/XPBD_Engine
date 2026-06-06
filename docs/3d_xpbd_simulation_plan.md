@@ -132,6 +132,56 @@ taichi_xpbd/
 - Taichi runtime 默认目标是 CUDA，不能静默退回 CPU。
 - `papers/` 下的两篇论文是算法设计的主要依据。
 
+### 3.1 轻量 XPBD-only 场景层
+
+本项目可以参考 Genesis 的 `Scene/add_entity/build/step` 使用体验，但不照搬其多 solver、多 coupler、大型 material/morph/options 体系。当前项目只有 XPBD 一个主求解器，因此场景层保持轻量：
+
+```text
+Scene
+  用户组装入口，负责收集 specs、build 全局 state、对外提供 step。
+
+XPBDSimulation
+  唯一仿真步进器，负责调度 XPBD 子步、邻居搜索、接触生成、约束迭代和速度回写。
+
+EntitySpec
+  build 前的对象描述，例如 FluidBlockSpec、ParticleLatticeSpec、StaticBoxColliderSpec。
+
+ParticleRange
+  build 后对象在全局 SimulationState 中的连续粒子范围，用于分析、渲染和后续控制。
+```
+
+第一版场景 API 的目标是：
+
+```python
+scene = Scene(SceneConfig(...))
+scene.add_fluid_block(...)
+scene.add_static_box_collider(...)
+scene.build()
+scene.step()
+```
+
+`Scene` 只做装配，`XPBDSimulation` 只做调度，具体 XPBD 公式仍保留在 `constraints/` 和 `collision/` 等底层模块里。倒水实验后续通过 specs/controllers 组合出来，核心层仍不出现杯子或水的专用命名。
+
+当前轻量场景层已经支持：
+
+- fluid particle 与非 fluid particle 共存。
+- density constraints 按 phase 过滤，只作用于流体粒子。
+- 静态 box collider。
+- 第一版 kinematic box collider。
+- controller 在每个 XPBD substep 前更新通用 transform。
+- scene-level density/contact/spatial hash stats。
+- 第一版 procedural elastic open box：
+  - 粒子壳。
+  - stretch distance constraints。
+  - 表面对角线 shear constraints。
+  - 二跳 bend-distance 稳定约束。
+  - 可调 `stretch_compliance` / `bend_compliance`。
+- 第一版 phase-filtered particle-pair contact：
+  - 用于流体粒子和弹性体粒子的非穿透耦合。
+  - 使用 XPBD compliant constraint update。
+  - CUDA 中采用 Jacobi/atomic 累积修正，避免多接触同时写同一粒子。
+- `fluid_elastic_box_3d` 3D 前置场景：流体块落入弹性盒，输出 pair contact、density error、elastic displacement 和 overflow stats。
+
 ## 4. 模块职责
 
 ### 4.1 core
@@ -657,9 +707,9 @@ t = 4.0s - 5.0s: 可选回正
 
 第一版建议：
 
-- 流体粒子与软体容器粒子进行半径接触。
+- 流体粒子与软体容器粒子进行半径接触。当前第一版已实现为 phase-filtered particle-pair contact。
 - 容器表面粒子形成三角面或边界壳。
-- 接触约束同时修正流体和容器粒子。
+- 接触约束同时修正流体和容器粒子。当前 pair contact 已按 inverse mass 分配修正。
 - 修正量根据 inverse mass 分配。
 - 容器刚度由内部 stretch/bend constraints 控制。
 
@@ -683,6 +733,12 @@ C(x) < 0
 - 容器内部使用 SDF 防漏。
 - 添加摩擦约束。
 - 添加双向压力耦合。
+
+当前限制：
+
+- 点粒子壳接触不是连续面接触，低分辨率下会出现漏粒子。
+- pair contact 为 CUDA 并行使用 Jacobi/atomic 累积修正，不是完全串行 Gauss-Seidel。
+- 完整倒水前应优先实现粒子-三角面或 SDF contact，用于减少容器壁和底面的漏液。
 
 ## 9. 流体模型设计
 
@@ -750,6 +806,22 @@ bend_compliance    = 1e-4 到 1e-6
 ```
 
 具体数值需根据粒子尺度、dt 和迭代次数调参。
+
+当前第一版实现：
+
+- `Scene.add_elastic_box(...)` 生成方形开口弹性盒。
+- 底部可固定为零 inverse mass，用于稳定接水测试。
+- 一跳邻边使用 stretch distance constraints。
+- 表面对角线用于 shear 稳定。
+- 二跳邻边作为 bend-distance 稳定项，后续可替换为 dihedral bending 或 shape matching。
+- build 阶段对 distance constraints 做贪心图着色，同色约束不共享粒子，避免 CUDA 并行写冲突。
+
+验证入口：
+
+```powershell
+python src\examples\fluid_elastic_box_3d\run.py
+python tests\smoke_fluid_elastic_box.py
+```
 
 ## 11. 资产处理流程
 
