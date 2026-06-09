@@ -10,6 +10,8 @@ from xpbd.constraints.density import FluidDensityConstraints
 from xpbd.constraints.distance import DistanceConstraints
 from xpbd.constraints.pair_contact import ParticlePairContactConstraints
 from xpbd.constraints.shape_matching import ShapeMatchingConstraints
+from xpbd.constraints.tetra_strain import TetrahedralStrainConstraints
+from xpbd.constraints.triangle_strain import TriangleStrainConstraints
 from xpbd.core.config import SolverConfig
 from xpbd.core.integrator import ParticleIntegrator
 from xpbd.core.state import SimulationState
@@ -26,6 +28,8 @@ class XPBDSimulation:
         config: SolverConfig,
         *,
         distance_constraints: DistanceConstraints | None = None,
+        triangle_strain_constraints: TriangleStrainConstraints | None = None,
+        tetrahedral_strain_constraints: TetrahedralStrainConstraints | None = None,
         shape_matching_constraints: ShapeMatchingConstraints | None = None,
         grid: SpatialHash3D | None = None,
         density: FluidDensityConstraints | None = None,
@@ -38,12 +42,15 @@ class XPBDSimulation:
         box_colliders: tuple[BoxColliderState, ...] = (),
         controllers: tuple[SceneController, ...] = (),
         post_predict_controllers: tuple[SceneController, ...] = (),
+        post_solve_controllers: tuple[SceneController, ...] = (),
         grid_origin: Vec3 = (0.0, 0.0, 0.0),
         neighbor_search_radius: float = 0.0,
     ):
         self.state = state
         self.config = config
         self.distance_constraints = distance_constraints
+        self.triangle_strain_constraints = triangle_strain_constraints
+        self.tetrahedral_strain_constraints = tetrahedral_strain_constraints
         self.shape_matching_constraints = shape_matching_constraints
         self.grid = grid
         self.density = density
@@ -56,6 +63,7 @@ class XPBDSimulation:
         self.box_colliders = box_colliders
         self.controllers = controllers
         self.post_predict_controllers = post_predict_controllers
+        self.post_solve_controllers = post_solve_controllers
         self.grid_origin = grid_origin
         self.neighbor_search_radius = float(neighbor_search_radius)
         self.integrator = ParticleIntegrator(state)
@@ -195,6 +203,10 @@ class XPBDSimulation:
                 self.density.reset_lambdas()
             if self.distance_constraints is not None:
                 self.distance_constraints.reset_lambdas()
+            if self.triangle_strain_constraints is not None:
+                self.triangle_strain_constraints.reset_lambdas()
+            if self.tetrahedral_strain_constraints is not None:
+                self.tetrahedral_strain_constraints.reset_lambdas()
 
             self.solve_contacts(sub_dt)
             self.solve_particle_pair_contacts(sub_dt)
@@ -203,10 +215,17 @@ class XPBDSimulation:
                 self.solve_density_iteration(sub_dt)
                 if self.shape_matching_constraints is not None:
                     self.shape_matching_constraints.solve()
+                if self.triangle_strain_constraints is not None:
+                    self.triangle_strain_constraints.solve(sub_dt)
+                if self.tetrahedral_strain_constraints is not None:
+                    self.tetrahedral_strain_constraints.solve(sub_dt)
                 if self.distance_constraints is not None:
                     self.distance_constraints.solve(sub_dt)
                 self.solve_particle_pair_contacts(sub_dt)
                 self.solve_contacts(sub_dt)
+
+            for controller in self.post_solve_controllers:
+                controller.update(self.time_seconds, sub_dt)
 
             self.integrator.update_velocities(sub_dt)
             self.substep_count += 1

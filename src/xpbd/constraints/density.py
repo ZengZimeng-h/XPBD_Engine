@@ -75,20 +75,39 @@ class FluidDensityConstraints:
         for i in range(self.state.max_particles):
             if i < n and self.state.phase[i] == fluid_phase:
                 rho = particle_mass * self._poly6(0.0, h)
-                neighbor_count = self.grid.neighbor_counts[i]
-                for slot in range(self.grid.max_neighbors_per_particle):
-                    if slot < neighbor_count:
-                        j = self.grid.neighbors[i, slot]
-                        if self.state.phase[j] == fluid_phase:
-                            r = self.state.x[i] - self.state.x[j]
-                            rho += particle_mass * self._poly6(r.dot(r), h)
-                        elif self.state.phase[j] == solid_phase:
-                            r = self.state.x[i] - self.state.x[j]
-                            rho += (
-                                solid_density_scale
-                                * solid_particle_mass
-                                * self._poly6(r.dot(r), h)
-                            )
+                cx, cy, cz = self.grid._cell_coord(
+                    self.state.x[i],
+                    self.grid.origin[None],
+                    self.grid.cell_size[None],
+                )
+                for dz in range(-1, 2):
+                    for dy in range(-1, 2):
+                        for dx in range(-1, 2):
+                            nx = cx + dx
+                            ny = cy + dy
+                            nz = cz + dz
+                            if self.grid._is_valid_cell(nx, ny, nz) == 1:
+                                cell = self.grid._cell_index(nx, ny, nz)
+                                start = self.grid.cell_starts[cell]
+                                end = start + self.grid.cell_sizes[cell]
+                                for cursor in range(start, end):
+                                    j = self.grid.reordered_indices[cursor]
+                                    if j >= 0 and j != i:
+                                        if self.state.phase[j] == fluid_phase:
+                                            r = self.state.x[i] - self.state.x[j]
+                                            rho += particle_mass * self._poly6(r.dot(r), h)
+                                        elif self.state.phase[j] == solid_phase:
+                                            support_scale = (
+                                                solid_density_scale
+                                                * self.state.density_support_scale[j]
+                                            )
+                                            if support_scale > 0.0:
+                                                r = self.state.x[i] - self.state.x[j]
+                                                rho += (
+                                                    support_scale
+                                                    * solid_particle_mass
+                                                    * self._poly6(r.dot(r), h)
+                                                )
                 self.density[i] = rho
             else:
                 self.density[i] = 0.0
@@ -120,39 +139,58 @@ class FluidDensityConstraints:
                 grad_i = ti.Vector([0.0, 0.0, 0.0])
                 grad_sum = 0.0
                 grad_dot_dx = 0.0
-                neighbor_count = self.grid.neighbor_counts[i]
+                cx, cy, cz = self.grid._cell_coord(
+                    self.state.x[i],
+                    self.grid.origin[None],
+                    self.grid.cell_size[None],
+                )
 
-                for slot in range(self.grid.max_neighbors_per_particle):
-                    if slot < neighbor_count:
-                        j = self.grid.neighbors[i, slot]
-                        if self.state.phase[j] == fluid_phase:
-                            r = self.state.x[i] - self.state.x[j]
-                            rho += particle_mass * self._poly6(r.dot(r), h)
+                for dz in range(-1, 2):
+                    for dy in range(-1, 2):
+                        for dx in range(-1, 2):
+                            nx = cx + dx
+                            ny = cy + dy
+                            nz = cz + dz
+                            if self.grid._is_valid_cell(nx, ny, nz) == 1:
+                                cell = self.grid._cell_index(nx, ny, nz)
+                                start = self.grid.cell_starts[cell]
+                                end = start + self.grid.cell_sizes[cell]
+                                for cursor in range(start, end):
+                                    j = self.grid.reordered_indices[cursor]
+                                    if j >= 0 and j != i:
+                                        if self.state.phase[j] == fluid_phase:
+                                            r = self.state.x[i] - self.state.x[j]
+                                            rho += particle_mass * self._poly6(r.dot(r), h)
 
-                            grad_j = particle_mass * self._spiky_grad(r, h) / rest_density
-                            grad_i += grad_j
-                            grad_sum += self.state.inv_mass[j] * grad_j.dot(grad_j)
-                            grad_dot_dx += (-grad_j).dot(
-                                self.state.x[j] - self.state.x_prev[j]
-                            )
-                        elif self.state.phase[j] == solid_phase:
-                            r = self.state.x[i] - self.state.x[j]
-                            rho += (
-                                solid_density_scale
-                                * solid_particle_mass
-                                * self._poly6(r.dot(r), h)
-                            )
-                            grad_solid = (
-                                solid_density_scale
-                                * solid_particle_mass
-                                * self._spiky_grad(r, h)
-                                / rest_density
-                            )
-                            grad_i += grad_solid
-                            grad_sum += self.state.inv_mass[j] * grad_solid.dot(grad_solid)
-                            grad_dot_dx += (-grad_solid).dot(
-                                self.state.x[j] - self.state.x_prev[j]
-                            )
+                                            grad_j = particle_mass * self._spiky_grad(r, h) / rest_density
+                                            grad_i += grad_j
+                                            grad_sum += self.state.inv_mass[j] * grad_j.dot(grad_j)
+                                            grad_dot_dx += (-grad_j).dot(
+                                                self.state.x[j] - self.state.x_prev[j]
+                                            )
+                                        elif self.state.phase[j] == solid_phase:
+                                            support_scale = (
+                                                solid_density_scale
+                                                * self.state.density_support_scale[j]
+                                            )
+                                            if support_scale > 0.0:
+                                                r = self.state.x[i] - self.state.x[j]
+                                                rho += (
+                                                    support_scale
+                                                    * solid_particle_mass
+                                                    * self._poly6(r.dot(r), h)
+                                                )
+                                                grad_solid = (
+                                                    support_scale
+                                                    * solid_particle_mass
+                                                    * self._spiky_grad(r, h)
+                                                    / rest_density
+                                                )
+                                                grad_i += grad_solid
+                                                grad_sum += self.state.inv_mass[j] * grad_solid.dot(grad_solid)
+                                                grad_dot_dx += (-grad_solid).dot(
+                                                    self.state.x[j] - self.state.x_prev[j]
+                                                )
 
                 grad_sum += self.state.inv_mass[i] * grad_i.dot(grad_i)
                 grad_dot_dx += grad_i.dot(self.state.x[i] - self.state.x_prev[i])
@@ -209,51 +247,70 @@ class FluidDensityConstraints:
             if i < n and self.state.phase[i] == fluid_phase:
                 correction_i = ti.Vector([0.0, 0.0, 0.0])
                 correction_i_count = 0
-                neighbor_count = self.grid.neighbor_counts[i]
+                cx, cy, cz = self.grid._cell_coord(
+                    self.state.x[i],
+                    self.grid.origin[None],
+                    self.grid.cell_size[None],
+                )
 
-                for slot in range(self.grid.max_neighbors_per_particle):
-                    if slot < neighbor_count:
-                        j = self.grid.neighbors[i, slot]
-                        if self.state.phase[j] == fluid_phase:
-                            r = self.state.x[i] - self.state.x[j]
-                            grad = particle_mass * self._spiky_grad(r, h) / rest_density
-                            pair_delta_lambda = self.delta_lambda[i]
-                            if artificial_pressure_k > 0.0 and w_delta_q > 0.0:
-                                # PBF artificial pressure, Eq. 13:
-                                # s_corr = -k * (W(r, h) / W(delta_q, h))^4.
-                                # This parallel scatter processes constraint i
-                                # and j separately, so each direction receives
-                                # half of s_corr; together the pair matches the
-                                # paper's lambda_i + lambda_j + s_corr term.
-                                ratio = self._poly6(r.dot(r), h) / w_delta_q
-                                ratio2 = ratio * ratio
-                                s_corr = -artificial_pressure_k * ratio2 * ratio2
-                                pair_delta_lambda += 0.5 * s_corr
+                for dz in range(-1, 2):
+                    for dy in range(-1, 2):
+                        for dx in range(-1, 2):
+                            nx = cx + dx
+                            ny = cy + dy
+                            nz = cz + dz
+                            if self.grid._is_valid_cell(nx, ny, nz) == 1:
+                                cell = self.grid._cell_index(nx, ny, nz)
+                                start = self.grid.cell_starts[cell]
+                                end = start + self.grid.cell_sizes[cell]
+                                for cursor in range(start, end):
+                                    j = self.grid.reordered_indices[cursor]
+                                    if j >= 0 and j != i:
+                                        if self.state.phase[j] == fluid_phase:
+                                            r = self.state.x[i] - self.state.x[j]
+                                            grad = particle_mass * self._spiky_grad(r, h) / rest_density
+                                            pair_delta_lambda = self.delta_lambda[i]
+                                            if artificial_pressure_k > 0.0 and w_delta_q > 0.0:
+                                                # PBF artificial pressure, Eq. 13:
+                                                # s_corr = -k * (W(r, h) / W(delta_q, h))^4.
+                                                # This parallel scatter processes constraint i
+                                                # and j separately, so each direction receives
+                                                # half of s_corr; together the pair matches the
+                                                # paper's lambda_i + lambda_j + s_corr term.
+                                                ratio = self._poly6(r.dot(r), h) / w_delta_q
+                                                ratio2 = ratio * ratio
+                                                s_corr = -artificial_pressure_k * ratio2 * ratio2
+                                                pair_delta_lambda += 0.5 * s_corr
 
-                            if pair_delta_lambda != 0.0:
-                                correction_j = -self.state.inv_mass[j] * grad * pair_delta_lambda
-                                correction_i += self.state.inv_mass[i] * grad * pair_delta_lambda
-                                correction_i_count = 1
-                                ti.atomic_add(self.position_delta[j][0], correction_j[0])
-                                ti.atomic_add(self.position_delta[j][1], correction_j[1])
-                                ti.atomic_add(self.position_delta[j][2], correction_j[2])
-                                ti.atomic_add(self.position_delta_count[j], 1)
-                        elif self.state.phase[j] == solid_phase:
-                            r = self.state.x[i] - self.state.x[j]
-                            grad = (
-                                solid_density_scale
-                                * solid_particle_mass
-                                * self._spiky_grad(r, h)
-                                / rest_density
-                            )
-                            if self.delta_lambda[i] != 0.0:
-                                correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
-                                correction_i += self.state.inv_mass[i] * grad * self.delta_lambda[i]
-                                correction_i_count = 1
-                                ti.atomic_add(self.position_delta[j][0], correction_j[0])
-                                ti.atomic_add(self.position_delta[j][1], correction_j[1])
-                                ti.atomic_add(self.position_delta[j][2], correction_j[2])
-                                ti.atomic_add(self.position_delta_count[j], 1)
+                                            if pair_delta_lambda != 0.0:
+                                                correction_j = -self.state.inv_mass[j] * grad * pair_delta_lambda
+                                                correction_i += self.state.inv_mass[i] * grad * pair_delta_lambda
+                                                correction_i_count = 1
+                                                ti.atomic_add(self.position_delta[j][0], correction_j[0])
+                                                ti.atomic_add(self.position_delta[j][1], correction_j[1])
+                                                ti.atomic_add(self.position_delta[j][2], correction_j[2])
+                                                ti.atomic_add(self.position_delta_count[j], 1)
+                                        elif self.state.phase[j] == solid_phase:
+                                            support_scale = (
+                                                solid_density_scale
+                                                * self.state.density_support_scale[j]
+                                            )
+                                            if support_scale > 0.0:
+                                                r = self.state.x[i] - self.state.x[j]
+                                                grad = (
+                                                    support_scale
+                                                    * solid_particle_mass
+                                                    * self._spiky_grad(r, h)
+                                                    / rest_density
+                                                )
+                                                if self.delta_lambda[i] != 0.0:
+                                                    correction_j = -self.state.inv_mass[j] * grad * self.delta_lambda[i]
+                                                    correction_i += self.state.inv_mass[i] * grad * self.delta_lambda[i]
+                                                    correction_i_count = 1
+                                                    ti.atomic_add(self.position_delta[j][0], correction_j[0])
+                                                    ti.atomic_add(self.position_delta[j][1], correction_j[1])
+                                                    ti.atomic_add(self.position_delta[j][2], correction_j[2])
+                                                    ti.atomic_add(self.position_delta_count[j], 1)
 
                 if correction_i_count > 0:
                     ti.atomic_add(self.position_delta[i][0], correction_i[0])
@@ -262,13 +319,16 @@ class FluidDensityConstraints:
                     ti.atomic_add(self.position_delta_count[i], 1)
 
     @ti.kernel
-    def apply_position_deltas(self, density_sor: ti.f32):
+    def apply_position_deltas(self, density_relaxation: ti.f32):
         n = self.state.particle_count[None]
         for i in range(self.state.max_particles):
             count = self.position_delta_count[i]
             if i < n and self.state.inv_mass[i] > 0.0 and count > 0:
-                # UPP Sec. 4 constraint averaging divides the accumulated
-                # parallel delta by the number of constraints affecting the
-                # particle, then applies the global SOR factor omega.
-                scale = density_sor / ti.cast(count, ti.f32)
+                # Genesis' PBD liquid solver accumulates density dpos and
+                # scales it by density_relaxation; it does not divide the
+                # pressure correction by the number of constraints affecting
+                # the particle. Keeping the sum is important in dense piles:
+                # averaging makes bottom particles receive weaker pressure
+                # exactly when more density constraints are active.
+                scale = density_relaxation
                 self.state.x[i] += self.position_delta[i] * scale

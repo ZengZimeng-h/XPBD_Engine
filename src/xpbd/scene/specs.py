@@ -42,6 +42,8 @@ class AssetTransform:
     scale: float | Vec3 = 1.0
     linear_velocity: Vec3 = (0.0, 0.0, 0.0)
     angular_velocity: Vec3 = (0.0, 0.0, 0.0)
+    rotation_min_euler: Vec3 | None = None
+    rotation_max_euler: Vec3 | None = None
 
 
 @dataclass
@@ -87,9 +89,9 @@ class FluidBlockSpec:
     kernel_radius: float
     density_compliance: float
     rest_density: float | None = None
-    density_sor: float = 1.0
+    density_sor: float = 0.2
     density_damping_beta: float = 0.0
-    artificial_pressure_k: float = 1.0e-5
+    artificial_pressure_k: float = 0.0
     artificial_pressure_delta_q: float = 0.1
     phase: int = 1
 
@@ -111,6 +113,121 @@ class ElasticBoxSpec:
 
 
 @dataclass(frozen=True)
+class CantileverBeamSpec:
+    """Procedural 2D triangular FEM cantilever beam."""
+
+    origin: Vec3
+    length: float
+    height: float
+    segments_x: int
+    segments_y: int
+    thickness: float
+    density: float
+    youngs_modulus: float
+    poisson_ratio: float
+    damping_beta: float = 0.0
+    phase: int = 2
+    fix_left: bool = True
+
+
+@dataclass(frozen=True)
+class TriangularFemCup2DSpec:
+    """Procedural 2D open cup made from triangular FEM strain constraints."""
+
+    origin: Vec3
+    width: float
+    height: float
+    wall_thickness: float
+    segments_x: int
+    segments_y: int
+    thickness: float
+    density: float
+    youngs_modulus: float
+    poisson_ratio: float
+    damping_beta: float = 0.0
+    phase: int = 2
+    fix_bottom: bool = True
+    motion: str = "dynamic"
+    frame_control: str = "free"
+    transform: AssetTransform = field(default_factory=AssetTransform)
+
+
+@dataclass(frozen=True)
+class TetrahedralFemCup3DSpec:
+    """Procedural 3D open cup made from tetrahedral FEM strain constraints."""
+
+    origin: Vec3
+    width: float
+    height: float
+    depth: float
+    wall_thickness: float
+    segments_x: int
+    segments_y: int
+    segments_z: int
+    density: float
+    youngs_modulus: float
+    poisson_ratio: float
+    damping_beta: float = 0.0
+    phase: int = 2
+    fix_bottom: bool = True
+
+
+@dataclass(frozen=True)
+class TetrahedralCantileverBeamSpec:
+    """Procedural 3D tetrahedral FEM cantilever beam."""
+
+    origin: Vec3
+    length: float
+    height: float
+    depth: float
+    segments_x: int
+    segments_y: int
+    segments_z: int
+    density: float
+    youngs_modulus: float
+    poisson_ratio: float
+    damping_beta: float = 0.0
+    phase: int = 2
+    fix_left: bool = True
+
+
+@dataclass(frozen=True)
+class TetrahedralShellAssetSpec:
+    """Mesh asset converted to a peeled tetrahedral FEM shell."""
+
+    path: str | Path
+    voxel_pitch: float
+    density: float
+    youngs_modulus: float
+    poisson_ratio: float
+    damping_beta: float = 0.0
+    phase: int = 2
+    fix_bottom: bool = True
+    transform: AssetTransform = field(default_factory=AssetTransform)
+
+
+@dataclass(frozen=True)
+class TriangularShellAssetSpec:
+    """Mesh asset converted to a single-layer triangular FEM shell."""
+
+    path: str | Path
+    cluster_pitch: float
+    thickness: float
+    density: float
+    youngs_modulus: float
+    poisson_ratio: float
+    damping_beta: float = 0.0
+    bending_compliance: float = 0.0
+    bending_damping_beta: float = 0.0
+    max_edge_length: float = 0.0
+    phase: int = 2
+    fix_bottom: bool = True
+    motion: str = "dynamic"
+    frame_control: str = "free"
+    transform: AssetTransform = field(default_factory=AssetTransform)
+
+
+@dataclass(frozen=True)
 class ShapeMatchingAssetSpec:
     """Mesh asset sampled to particles and constrained by UPP shape matching."""
 
@@ -123,6 +240,8 @@ class ShapeMatchingAssetSpec:
     motion: str = "dynamic"
     transform: AssetTransform = field(default_factory=AssetTransform)
     shape_matching_stiffness: float = 1.0
+    participates_in_fluid_density: bool = False
+    frame_control: str = "free"
 
 
 @dataclass(frozen=True)
@@ -222,6 +341,35 @@ class ShapeMatchingConstraintSpec:
 
     particle_range: ParticleRange
     stiffness: float
+
+
+@dataclass(frozen=True)
+class TriangleStrainConstraintSpec:
+    """Global-index triangular FEM strain constraints uploaded by Scene."""
+
+    particle_a: Sequence[int]
+    particle_b: Sequence[int]
+    particle_c: Sequence[int]
+    rest_gradients: Sequence[Sequence[tuple[float, float]]]
+    areas: Sequence[float]
+    compliances: Sequence[Sequence[Sequence[float]]]
+    damping_betas: Sequence[float] | None = None
+    colors: Sequence[int] | None = None
+
+
+@dataclass(frozen=True)
+class TetrahedralStrainConstraintSpec:
+    """Global-index tetrahedral FEM strain constraints uploaded by Scene."""
+
+    particle_a: Sequence[int]
+    particle_b: Sequence[int]
+    particle_c: Sequence[int]
+    particle_d: Sequence[int]
+    rest_gradients: Sequence[Sequence[Vec3]]
+    volumes: Sequence[float]
+    compliances: Sequence[Sequence[Sequence[float]]]
+    damping_betas: Sequence[float] | None = None
+    colors: Sequence[int] | None = None
 
 
 @dataclass(frozen=True)

@@ -144,7 +144,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--density-damping-beta", type=float, default=0.0)
     parser.add_argument("--artificial-pressure-k", type=float, default=1.0e-5)
     parser.add_argument("--artificial-pressure-delta-q", type=float, default=0.1)
-    parser.add_argument("--density-sor", type=float, default=1.0)
+    parser.add_argument("--density-sor", "--density-relaxation", dest="density_sor", type=float, default=0.2)
     parser.add_argument("--rest-density", type=float, default=None)
     parser.add_argument("--box-spacing", type=float, default=0.075)
     parser.add_argument("--solid-radius", type=float, default=0.044)

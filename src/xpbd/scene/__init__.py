@@ -10,6 +10,7 @@ from xpbd.scene.simulation import XPBDSimulation
 from xpbd.scene.specs import (
     AssetTransform,
     BoxColliderState,
+    CantileverBeamSpec,
     ColliderHandle,
     DistanceConstraintSpec,
     ElasticBoxSpec,
@@ -26,11 +27,19 @@ from xpbd.scene.specs import (
     ShapeMatchingAssetSpec,
     ShapeMatchingConstraintSpec,
     StaticBoxColliderSpec,
+    TetrahedralCantileverBeamSpec,
+    TetrahedralFemCup3DSpec,
+    TetrahedralShellAssetSpec,
+    TetrahedralStrainConstraintSpec,
+    TriangularShellAssetSpec,
+    TriangularFemCup2DSpec,
+    TriangleStrainConstraintSpec,
 )
 
 __all__ = [
     "AssetTransform",
     "BoxColliderState",
+    "CantileverBeamSpec",
     "ColliderHandle",
     "DistanceConstraintSpec",
     "ElasticBoxSpec",
@@ -51,5 +60,12 @@ __all__ = [
     "ShapeMatchingAssetSpec",
     "ShapeMatchingConstraintSpec",
     "StaticBoxColliderSpec",
+    "TetrahedralCantileverBeamSpec",
+    "TetrahedralFemCup3DSpec",
+    "TetrahedralShellAssetSpec",
+    "TetrahedralStrainConstraintSpec",
+    "TriangularShellAssetSpec",
+    "TriangularFemCup2DSpec",
+    "TriangleStrainConstraintSpec",
     "XPBDSimulation",
 ]

@@ -14,18 +14,25 @@ from xpbd.constraints.density import FluidDensityConstraints
 from xpbd.constraints.distance import DistanceConstraints
 from xpbd.constraints.pair_contact import ParticlePairContactConstraints
 from xpbd.constraints.shape_matching import ShapeMatchingConstraints
+from xpbd.constraints.tetra_strain import TetrahedralStrainConstraints
+from xpbd.constraints.triangle_strain import TriangleStrainConstraints
 from xpbd.core.config import SolverConfig
 from xpbd.core.state import SimulationState
 from xpbd.geometry.mesh_sampling import sample_mesh_particles
+from xpbd.geometry.tetrahedral_shell import tetrahedralize_mesh_surface_shell
+from xpbd.geometry.transforms import rotation_matrix_xyz
+from xpbd.geometry.triangular_shell import triangular_shell_from_mesh
 from xpbd.scene.controllers import (
     KinematicAssetController,
     LinearKinematicBoxController,
     SceneController,
+    SoftBodyFrameController,
 )
 from xpbd.scene.simulation import XPBDSimulation
 from xpbd.scene.specs import (
     AssetTransform,
     BoxColliderState,
+    CantileverBeamSpec,
     ColliderHandle,
     DistanceConstraintSpec,
     ElasticBoxSpec,
@@ -42,6 +49,13 @@ from xpbd.scene.specs import (
     ShapeMatchingAssetSpec,
     ShapeMatchingConstraintSpec,
     StaticBoxColliderSpec,
+    TetrahedralCantileverBeamSpec,
+    TetrahedralFemCup3DSpec,
+    TetrahedralShellAssetSpec,
+    TetrahedralStrainConstraintSpec,
+    TriangularShellAssetSpec,
+    TriangularFemCup2DSpec,
+    TriangleStrainConstraintSpec,
     Vec3,
 )
 
@@ -59,6 +73,18 @@ class Scene:
 
         self._particle_specs: list[tuple[EntityHandle, ParticleLatticeSpec]] = []
         self._elastic_box_specs: list[tuple[EntityHandle, ElasticBoxSpec]] = []
+        self._cantilever_beam_specs: list[tuple[EntityHandle, CantileverBeamSpec]] = []
+        self._triangular_fem_cup_specs: list[tuple[EntityHandle, TriangularFemCup2DSpec]] = []
+        self._tetrahedral_fem_cup_specs: list[tuple[EntityHandle, TetrahedralFemCup3DSpec]] = []
+        self._tetrahedral_cantilever_beam_specs: list[
+            tuple[EntityHandle, TetrahedralCantileverBeamSpec]
+        ] = []
+        self._tetrahedral_shell_asset_specs: list[
+            tuple[EntityHandle, TetrahedralShellAssetSpec]
+        ] = []
+        self._triangular_shell_asset_specs: list[
+            tuple[EntityHandle, TriangularShellAssetSpec]
+        ] = []
         self._asset_specs: list[tuple[EntityHandle, ShapeMatchingAssetSpec]] = []
         self._fluid_specs: list[tuple[EntityHandle, FluidBlockSpec]] = []
         self._fluid_density_support_specs: list[FluidDensitySupportSpec] = []
@@ -97,9 +123,9 @@ class Scene:
         kernel_radius: float,
         density_compliance: float,
         rest_density: float | None = None,
-        density_sor: float = 1.0,
+        density_sor: float = 0.2,
         density_damping_beta: float = 0.0,
-        artificial_pressure_k: float = 1.0e-5,
+        artificial_pressure_k: float = 0.0,
         artificial_pressure_delta_q: float = 0.1,
         phase: int = 1,
         name: str | None = None,
@@ -172,6 +198,236 @@ class Scene:
         self._elastic_box_specs.append((handle, spec))
         return handle
 
+    def add_cantilever_beam(
+        self,
+        *,
+        origin: Vec3,
+        length: float,
+        height: float,
+        segments_x: int,
+        segments_y: int,
+        thickness: float,
+        density: float,
+        youngs_modulus: float,
+        poisson_ratio: float,
+        damping_beta: float = 0.0,
+        phase: int = 2,
+        fix_left: bool = True,
+        name: str | None = None,
+    ) -> EntityHandle:
+        self._require_unbuilt()
+        handle = EntityHandle(name or self._next_name("cantilever_beam"))
+        spec = CantileverBeamSpec(
+            origin=origin,
+            length=length,
+            height=height,
+            segments_x=segments_x,
+            segments_y=segments_y,
+            thickness=thickness,
+            density=density,
+            youngs_modulus=youngs_modulus,
+            poisson_ratio=poisson_ratio,
+            damping_beta=damping_beta,
+            phase=phase,
+            fix_left=fix_left,
+        )
+        self._cantilever_beam_specs.append((handle, spec))
+        return handle
+
+    def add_triangular_fem_cup_2d(
+        self,
+        *,
+        origin: Vec3,
+        width: float,
+        height: float,
+        wall_thickness: float,
+        segments_x: int,
+        segments_y: int,
+        thickness: float,
+        density: float,
+        youngs_modulus: float,
+        poisson_ratio: float,
+        damping_beta: float = 0.0,
+        phase: int = 2,
+        fix_bottom: bool = True,
+        motion: str = "dynamic",
+        frame_control: str = "free",
+        transform: AssetTransform | None = None,
+        name: str | None = None,
+    ) -> EntityHandle:
+        self._require_unbuilt()
+        handle = EntityHandle(name or self._next_name("triangular_fem_cup_2d"))
+        spec = TriangularFemCup2DSpec(
+            origin=origin,
+            width=width,
+            height=height,
+            wall_thickness=wall_thickness,
+            segments_x=segments_x,
+            segments_y=segments_y,
+            thickness=thickness,
+            density=density,
+            youngs_modulus=youngs_modulus,
+            poisson_ratio=poisson_ratio,
+            damping_beta=damping_beta,
+            phase=phase,
+            fix_bottom=fix_bottom,
+            motion=motion,
+            frame_control=frame_control,
+            transform=transform or AssetTransform(),
+        )
+        self._triangular_fem_cup_specs.append((handle, spec))
+        return handle
+
+    def add_tetrahedral_fem_cup_3d(
+        self,
+        *,
+        origin: Vec3,
+        width: float,
+        height: float,
+        depth: float,
+        wall_thickness: float,
+        segments_x: int,
+        segments_y: int,
+        segments_z: int,
+        density: float,
+        youngs_modulus: float,
+        poisson_ratio: float,
+        damping_beta: float = 0.0,
+        phase: int = 2,
+        fix_bottom: bool = True,
+        name: str | None = None,
+    ) -> EntityHandle:
+        self._require_unbuilt()
+        handle = EntityHandle(name or self._next_name("tetrahedral_fem_cup_3d"))
+        spec = TetrahedralFemCup3DSpec(
+            origin=origin,
+            width=width,
+            height=height,
+            depth=depth,
+            wall_thickness=wall_thickness,
+            segments_x=segments_x,
+            segments_y=segments_y,
+            segments_z=segments_z,
+            density=density,
+            youngs_modulus=youngs_modulus,
+            poisson_ratio=poisson_ratio,
+            damping_beta=damping_beta,
+            phase=phase,
+            fix_bottom=fix_bottom,
+        )
+        self._tetrahedral_fem_cup_specs.append((handle, spec))
+        return handle
+
+    def add_tetrahedral_cantilever_beam(
+        self,
+        *,
+        origin: Vec3,
+        length: float,
+        height: float,
+        depth: float,
+        segments_x: int,
+        segments_y: int,
+        segments_z: int,
+        density: float,
+        youngs_modulus: float,
+        poisson_ratio: float,
+        damping_beta: float = 0.0,
+        phase: int = 2,
+        fix_left: bool = True,
+        name: str | None = None,
+    ) -> EntityHandle:
+        self._require_unbuilt()
+        handle = EntityHandle(name or self._next_name("tetrahedral_cantilever_beam"))
+        spec = TetrahedralCantileverBeamSpec(
+            origin=origin,
+            length=length,
+            height=height,
+            depth=depth,
+            segments_x=segments_x,
+            segments_y=segments_y,
+            segments_z=segments_z,
+            density=density,
+            youngs_modulus=youngs_modulus,
+            poisson_ratio=poisson_ratio,
+            damping_beta=damping_beta,
+            phase=phase,
+            fix_left=fix_left,
+        )
+        self._tetrahedral_cantilever_beam_specs.append((handle, spec))
+        return handle
+
+    def add_tetrahedral_shell_asset(
+        self,
+        *,
+        path: str,
+        voxel_pitch: float,
+        density: float,
+        youngs_modulus: float,
+        poisson_ratio: float,
+        damping_beta: float = 0.0,
+        phase: int = 2,
+        fix_bottom: bool = True,
+        transform: AssetTransform | None = None,
+        name: str | None = None,
+    ) -> EntityHandle:
+        self._require_unbuilt()
+        handle = EntityHandle(name or self._next_name("tetrahedral_shell_asset"))
+        spec = TetrahedralShellAssetSpec(
+            path=path,
+            voxel_pitch=voxel_pitch,
+            density=density,
+            youngs_modulus=youngs_modulus,
+            poisson_ratio=poisson_ratio,
+            damping_beta=damping_beta,
+            phase=phase,
+            fix_bottom=fix_bottom,
+            transform=transform or AssetTransform(),
+        )
+        self._tetrahedral_shell_asset_specs.append((handle, spec))
+        return handle
+
+    def add_triangular_shell_asset(
+        self,
+        *,
+        path: str,
+        cluster_pitch: float,
+        thickness: float,
+        density: float,
+        youngs_modulus: float,
+        poisson_ratio: float,
+        damping_beta: float = 0.0,
+        bending_compliance: float = 0.0,
+        bending_damping_beta: float = 0.0,
+        max_edge_length: float = 0.0,
+        phase: int = 2,
+        fix_bottom: bool = True,
+        motion: str = "dynamic",
+        frame_control: str = "free",
+        transform: AssetTransform | None = None,
+        name: str | None = None,
+    ) -> EntityHandle:
+        self._require_unbuilt()
+        handle = EntityHandle(name or self._next_name("triangular_shell_asset"))
+        spec = TriangularShellAssetSpec(
+            path=path,
+            cluster_pitch=cluster_pitch,
+            thickness=thickness,
+            density=density,
+            youngs_modulus=youngs_modulus,
+            poisson_ratio=poisson_ratio,
+            damping_beta=damping_beta,
+            bending_compliance=bending_compliance,
+            bending_damping_beta=bending_damping_beta,
+            max_edge_length=max_edge_length,
+            phase=phase,
+            fix_bottom=fix_bottom,
+            motion=motion,
+            frame_control=frame_control,
+            transform=transform or AssetTransform(),
+        )
+        self._triangular_shell_asset_specs.append((handle, spec))
+        return handle
+
     def add_rigid_asset(
         self,
         *,
@@ -184,6 +440,8 @@ class Scene:
         motion: str = "dynamic",
         transform: AssetTransform | None = None,
         shape_matching_stiffness: float = 1.0,
+        participates_in_fluid_density: bool = False,
+        frame_control: str = "free",
         name: str | None = None,
     ) -> EntityHandle:
         self._require_unbuilt()
@@ -201,6 +459,8 @@ class Scene:
                     motion=motion,
                     transform=transform or AssetTransform(),
                     shape_matching_stiffness=shape_matching_stiffness,
+                    participates_in_fluid_density=participates_in_fluid_density,
+                    frame_control=frame_control,
                 ),
             )
         )
@@ -218,6 +478,8 @@ class Scene:
         motion: str = "dynamic",
         transform: AssetTransform | None = None,
         shape_matching_stiffness: float = 0.75,
+        participates_in_fluid_density: bool = True,
+        frame_control: str = "free",
         name: str | None = None,
     ) -> EntityHandle:
         self._require_unbuilt()
@@ -235,6 +497,8 @@ class Scene:
                     motion=motion,
                     transform=transform or AssetTransform(),
                     shape_matching_stiffness=shape_matching_stiffness,
+                    participates_in_fluid_density=participates_in_fluid_density,
+                    frame_control=frame_control,
                 ),
             )
         )
@@ -331,16 +595,34 @@ class Scene:
             inv_masses,
             phases,
             body_ids,
+            density_support_scales,
             fluid_ranges,
             generated_distance_specs,
+            generated_triangle_strain_specs,
+            generated_tetrahedral_strain_specs,
             generated_shape_specs,
             generated_kinematic_assets,
+            generated_frame_assets,
         ) = self._build_particle_arrays()
-        self.state = self._upload_state(positions, inv_masses, phases, body_ids)
+        self.state = self._upload_state(
+            positions,
+            inv_masses,
+            phases,
+            body_ids,
+            density_support_scales,
+        )
 
         distance_constraints = self._build_distance_constraints(
             self.state,
             generated_distance_specs,
+        )
+        triangle_strain_constraints = self._build_triangle_strain_constraints(
+            self.state,
+            generated_triangle_strain_specs,
+        )
+        tetrahedral_strain_constraints = self._build_tetrahedral_strain_constraints(
+            self.state,
+            generated_tetrahedral_strain_specs,
         )
         shape_matching_constraints = self._build_shape_matching_constraints(
             self.state,
@@ -351,6 +633,10 @@ class Scene:
         post_predict_controllers = self._build_kinematic_asset_controllers(
             self.state,
             generated_kinematic_assets,
+        )
+        frame_controllers = self._build_soft_body_frame_controllers(
+            self.state,
+            generated_frame_assets,
         )
         contacts = self._build_contacts(self.state, len(box_colliders))
         contact_generator = None
@@ -389,6 +675,8 @@ class Scene:
             state=self.state,
             config=self.config.solver,
             distance_constraints=distance_constraints,
+            triangle_strain_constraints=triangle_strain_constraints,
+            tetrahedral_strain_constraints=tetrahedral_strain_constraints,
             shape_matching_constraints=shape_matching_constraints,
             grid=grid,
             density=density,
@@ -400,7 +688,8 @@ class Scene:
             particle_pair_contact_specs=tuple(self._particle_pair_contact_specs),
             box_colliders=tuple(box_colliders),
             controllers=tuple(controllers),
-            post_predict_controllers=tuple(post_predict_controllers),
+            post_predict_controllers=tuple(post_predict_controllers) + tuple(frame_controllers),
+            post_solve_controllers=tuple(frame_controllers),
             grid_origin=self.config.grid_origin,
             neighbor_search_radius=self._neighbor_search_radius(),
         )
@@ -485,6 +774,20 @@ class Scene:
             return 0
         return self.simulation.distance_constraints.count()
 
+    def triangle_strain_constraint_count(self) -> int:
+        self._require_built()
+        assert self.simulation is not None
+        if self.simulation.triangle_strain_constraints is None:
+            return 0
+        return self.simulation.triangle_strain_constraints.count()
+
+    def tetrahedral_strain_constraint_count(self) -> int:
+        self._require_built()
+        assert self.simulation is not None
+        if self.simulation.tetrahedral_strain_constraints is None:
+            return 0
+        return self.simulation.tetrahedral_strain_constraints.count()
+
     def shape_matching_constraint_count(self) -> int:
         self._require_built()
         assert self.simulation is not None
@@ -514,19 +817,27 @@ class Scene:
         np.ndarray,
         np.ndarray,
         np.ndarray,
+        np.ndarray,
         tuple[ParticleRange, ...],
         tuple[DistanceConstraintSpec, ...],
+        tuple[TriangleStrainConstraintSpec, ...],
+        tuple[TetrahedralStrainConstraintSpec, ...],
         tuple[ShapeMatchingConstraintSpec, ...],
         tuple[tuple[ParticleRange, np.ndarray, AssetTransform], ...],
+        tuple[tuple[ParticleRange, np.ndarray, AssetTransform, str], ...],
     ]:
         position_chunks: list[np.ndarray] = []
         inv_mass_chunks: list[np.ndarray] = []
         phase_chunks: list[np.ndarray] = []
         body_id_chunks: list[np.ndarray] = []
+        density_support_scale_chunks: list[np.ndarray] = []
         fluid_ranges: list[ParticleRange] = []
         generated_distance_specs: list[DistanceConstraintSpec] = []
+        generated_triangle_strain_specs: list[TriangleStrainConstraintSpec] = []
+        generated_tetrahedral_strain_specs: list[TetrahedralStrainConstraintSpec] = []
         generated_shape_specs: list[ShapeMatchingConstraintSpec] = []
         generated_kinematic_assets: list[tuple[ParticleRange, np.ndarray, AssetTransform]] = []
+        generated_frame_assets: list[tuple[ParticleRange, np.ndarray, AssetTransform, str]] = []
         offset = 0
         next_body_id = 0
 
@@ -536,12 +847,14 @@ class Scene:
             inv_masses = np.full(count, 1.0 / spec.particle_mass, dtype=np.float32)
             phases = np.full(count, spec.phase, dtype=np.int32)
             body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.zeros(count, dtype=np.float32)
             handle.range = ParticleRange(offset, count)
             offset += count
             position_chunks.append(positions)
             inv_mass_chunks.append(inv_masses)
             phase_chunks.append(phases)
             body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
 
         for handle, spec in self._elastic_box_specs:
             positions, inv_masses, distance_spec = _elastic_box_particles_and_constraints(
@@ -551,13 +864,171 @@ class Scene:
             count = len(positions)
             phases = np.full(count, spec.phase, dtype=np.int32)
             body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
             handle.range = ParticleRange(offset, count)
             offset += count
             position_chunks.append(positions)
             inv_mass_chunks.append(inv_masses)
             phase_chunks.append(phases)
             body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
             generated_distance_specs.append(distance_spec)
+
+        for handle, spec in self._cantilever_beam_specs:
+            positions, inv_masses, triangle_spec = _cantilever_beam_particles_and_constraints(
+                spec,
+                offset,
+            )
+            count = len(positions)
+            phases = np.full(count, spec.phase, dtype=np.int32)
+            body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
+            handle.range = ParticleRange(offset, count)
+            offset += count
+            position_chunks.append(positions)
+            inv_mass_chunks.append(inv_masses)
+            phase_chunks.append(phases)
+            body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
+            generated_triangle_strain_specs.append(triangle_spec)
+
+        for handle, spec in self._triangular_fem_cup_specs:
+            positions, inv_masses, triangle_spec = _triangular_fem_cup_2d_particles_and_constraints(
+                spec,
+                offset,
+            )
+            count = len(positions)
+            phases = np.full(count, spec.phase, dtype=np.int32)
+            body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
+            handle.range = ParticleRange(offset, count)
+            particle_range = handle.range
+            offset += count
+            position_chunks.append(positions)
+            inv_mass_chunks.append(inv_masses)
+            phase_chunks.append(phases)
+            body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
+            generated_triangle_strain_specs.append(triangle_spec)
+            cup_local_positions = _local_positions_from_transformed_asset(
+                positions,
+                spec.transform,
+            )
+            if spec.motion.lower() == "kinematic":
+                generated_kinematic_assets.append(
+                    (particle_range, cup_local_positions, spec.transform)
+                )
+            elif spec.motion.lower() == "dynamic" and spec.frame_control.lower() != "free":
+                generated_frame_assets.append(
+                    (
+                        particle_range,
+                        cup_local_positions,
+                        spec.transform,
+                        spec.frame_control,
+                    )
+                )
+
+        for handle, spec in self._tetrahedral_fem_cup_specs:
+            positions, inv_masses, tetrahedral_spec = _tetrahedral_fem_cup_3d_particles_and_constraints(
+                spec,
+                offset,
+            )
+            count = len(positions)
+            phases = np.full(count, spec.phase, dtype=np.int32)
+            body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
+            handle.range = ParticleRange(offset, count)
+            offset += count
+            position_chunks.append(positions)
+            inv_mass_chunks.append(inv_masses)
+            phase_chunks.append(phases)
+            body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
+            generated_tetrahedral_strain_specs.append(tetrahedral_spec)
+
+        for handle, spec in self._tetrahedral_cantilever_beam_specs:
+            positions, inv_masses, tetrahedral_spec = (
+                _tetrahedral_cantilever_beam_particles_and_constraints(
+                    spec,
+                    offset,
+                )
+            )
+            count = len(positions)
+            phases = np.full(count, spec.phase, dtype=np.int32)
+            body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
+            handle.range = ParticleRange(offset, count)
+            offset += count
+            position_chunks.append(positions)
+            inv_mass_chunks.append(inv_masses)
+            phase_chunks.append(phases)
+            body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
+            generated_tetrahedral_strain_specs.append(tetrahedral_spec)
+
+        for handle, spec in self._tetrahedral_shell_asset_specs:
+            positions, inv_masses, tetrahedral_spec = (
+                _tetrahedral_shell_asset_particles_and_constraints(
+                    spec,
+                    offset,
+                )
+            )
+            count = len(positions)
+            phases = np.full(count, spec.phase, dtype=np.int32)
+            body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
+            handle.range = ParticleRange(offset, count)
+            offset += count
+            position_chunks.append(positions)
+            inv_mass_chunks.append(inv_masses)
+            phase_chunks.append(phases)
+            body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
+            generated_tetrahedral_strain_specs.append(tetrahedral_spec)
+
+        for handle, spec in self._triangular_shell_asset_specs:
+            positions, inv_masses, triangle_spec, distance_spec = (
+                _triangular_shell_asset_particles_and_constraints(
+                    spec,
+                    offset,
+                )
+            )
+            count = len(positions)
+            phases = np.full(count, spec.phase, dtype=np.int32)
+            body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.ones(count, dtype=np.float32)
+            handle.range = ParticleRange(offset, count)
+            particle_range = handle.range
+            offset += count
+            position_chunks.append(positions)
+            inv_mass_chunks.append(inv_masses)
+            phase_chunks.append(phases)
+            body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
+            generated_triangle_strain_specs.append(triangle_spec)
+            if distance_spec is not None:
+                generated_distance_specs.append(distance_spec)
+            shell_local_positions = _local_positions_from_transformed_asset(
+                positions,
+                spec.transform,
+            )
+            if spec.motion.lower() == "kinematic":
+                generated_kinematic_assets.append(
+                    (particle_range, shell_local_positions, spec.transform)
+                )
+            elif spec.motion.lower() == "dynamic" and spec.frame_control.lower() != "free":
+                # A prescribed shell frame is a rigid transform applied around
+                # the already-built FEM shell. Green strain and hinge distances
+                # are rotation-invariant, so this controls the cup pose without
+                # replacing the triangular-shell XPBD constraints.
+                generated_frame_assets.append(
+                    (
+                        particle_range,
+                        shell_local_positions,
+                        spec.transform,
+                        spec.frame_control,
+                    )
+                )
 
         for handle, spec in self._asset_specs:
             samples = sample_mesh_particles(
@@ -572,6 +1043,12 @@ class Scene:
             inv_masses = np.full(count, inv_mass_value, dtype=np.float32)
             phases = np.full(count, spec.phase, dtype=np.int32)
             body_ids = np.full(count, next_body_id, dtype=np.int32)
+            density_support_value = 1.0 if spec.participates_in_fluid_density else 0.0
+            density_support_scales = np.full(
+                count,
+                density_support_value,
+                dtype=np.float32,
+            )
             next_body_id += 1
 
             particle_range = ParticleRange(offset, count)
@@ -581,6 +1058,7 @@ class Scene:
             inv_mass_chunks.append(inv_masses)
             phase_chunks.append(phases)
             body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
 
             if motion == "dynamic" and spec.shape_matching_stiffness > 0.0:
                 generated_shape_specs.append(
@@ -593,6 +1071,15 @@ class Scene:
                 generated_kinematic_assets.append(
                     (particle_range, samples.local_positions, spec.transform)
                 )
+            if motion == "dynamic" and spec.frame_control.lower() != "free":
+                generated_frame_assets.append(
+                    (
+                        particle_range,
+                        samples.local_positions,
+                        spec.transform,
+                        spec.frame_control,
+                    )
+                )
 
         for handle, spec in self._fluid_specs:
             positions = _lattice_positions(spec.shape, spec.origin, spec.spacing)
@@ -600,6 +1087,7 @@ class Scene:
             inv_masses = np.full(count, 1.0 / spec.particle_mass, dtype=np.float32)
             phases = np.full(count, spec.phase, dtype=np.int32)
             body_ids = np.full(count, -1, dtype=np.int32)
+            density_support_scales = np.zeros(count, dtype=np.float32)
             particle_range = ParticleRange(offset, count)
             handle.range = particle_range
             fluid_ranges.append(particle_range)
@@ -608,6 +1096,7 @@ class Scene:
             inv_mass_chunks.append(inv_masses)
             phase_chunks.append(phases)
             body_id_chunks.append(body_ids)
+            density_support_scale_chunks.append(density_support_scales)
 
         if not position_chunks:
             raise ValueError("Scene must contain at least one particle entity")
@@ -617,10 +1106,14 @@ class Scene:
             np.concatenate(inv_mass_chunks).astype(np.float32),
             np.concatenate(phase_chunks).astype(np.int32),
             np.concatenate(body_id_chunks).astype(np.int32),
+            np.concatenate(density_support_scale_chunks).astype(np.float32),
             tuple(fluid_ranges),
             tuple(generated_distance_specs),
+            tuple(generated_triangle_strain_specs),
+            tuple(generated_tetrahedral_strain_specs),
             tuple(generated_shape_specs),
             tuple(generated_kinematic_assets),
+            tuple(generated_frame_assets),
         )
 
     def _upload_state(
@@ -629,6 +1122,7 @@ class Scene:
         inv_masses: np.ndarray,
         phases: np.ndarray,
         body_ids: np.ndarray,
+        density_support_scales: np.ndarray,
     ) -> SimulationState:
         count = int(len(positions))
         state = SimulationState(max_particles=count)
@@ -641,6 +1135,7 @@ class Scene:
         state.inv_mass.from_numpy(inv_masses)
         state.phase.from_numpy(phases)
         state.body_id.from_numpy(body_ids)
+        state.density_support_scale.from_numpy(density_support_scales)
         return state
 
     def _build_distance_constraints(
@@ -706,6 +1201,161 @@ class Scene:
         constraints.lambda_accum.from_numpy(np.zeros(constraint_count, dtype=np.float32))
         return constraints
 
+    def _build_triangle_strain_constraints(
+        self,
+        state: SimulationState,
+        generated_specs: tuple[TriangleStrainConstraintSpec, ...],
+    ) -> TriangleStrainConstraints | None:
+        triangle_count = sum(len(spec.particle_a) for spec in generated_specs)
+        if triangle_count == 0:
+            return None
+
+        color_count = _triangle_color_count(generated_specs)
+        constraints = TriangleStrainConstraints(
+            triangle_count,
+            state,
+            color_count=color_count,
+        )
+        particle_a = np.zeros(triangle_count, dtype=np.int32)
+        particle_b = np.zeros(triangle_count, dtype=np.int32)
+        particle_c = np.zeros(triangle_count, dtype=np.int32)
+        rest_gradients = np.zeros((triangle_count, 3, 2), dtype=np.float32)
+        areas = np.zeros(triangle_count, dtype=np.float32)
+        compliances = np.zeros((triangle_count, 3, 3), dtype=np.float32)
+        damping_betas = np.zeros(triangle_count, dtype=np.float32)
+        colors = np.zeros(triangle_count, dtype=np.int32)
+
+        offset = 0
+        for spec in generated_specs:
+            count = len(spec.particle_a)
+            if len(spec.particle_b) != count or len(spec.particle_c) != count:
+                raise ValueError("triangle particle arrays must have matching lengths")
+            if (
+                len(spec.rest_gradients) != count
+                or len(spec.areas) != count
+                or len(spec.compliances) != count
+            ):
+                raise ValueError("triangle scalar arrays must match particle_a")
+            if spec.damping_betas is not None and len(spec.damping_betas) != count:
+                raise ValueError("triangle damping_betas length must match particle_a")
+            particle_a[offset : offset + count] = np.asarray(spec.particle_a, dtype=np.int32)
+            particle_b[offset : offset + count] = np.asarray(spec.particle_b, dtype=np.int32)
+            particle_c[offset : offset + count] = np.asarray(spec.particle_c, dtype=np.int32)
+            rest_gradients[offset : offset + count] = np.asarray(
+                spec.rest_gradients,
+                dtype=np.float32,
+            )
+            areas[offset : offset + count] = np.asarray(spec.areas, dtype=np.float32)
+            compliances[offset : offset + count] = np.asarray(
+                spec.compliances,
+                dtype=np.float32,
+            )
+            if spec.damping_betas is not None:
+                damping_betas[offset : offset + count] = np.asarray(
+                    spec.damping_betas,
+                    dtype=np.float32,
+                )
+            if spec.colors is not None:
+                if len(spec.colors) != count:
+                    raise ValueError("triangle colors length must match particle_a")
+                colors[offset : offset + count] = np.asarray(spec.colors, dtype=np.int32)
+            offset += count
+
+        constraints.triangle_count[None] = triangle_count
+        constraints.particle_a.from_numpy(particle_a)
+        constraints.particle_b.from_numpy(particle_b)
+        constraints.particle_c.from_numpy(particle_c)
+        constraints.rest_grad.from_numpy(rest_gradients)
+        constraints.area.from_numpy(areas)
+        constraints.compliance.from_numpy(compliances)
+        constraints.damping_beta.from_numpy(damping_betas)
+        constraints.color.from_numpy(colors)
+        constraints.lambda_accum.from_numpy(
+            np.zeros((triangle_count, 3), dtype=np.float32),
+        )
+        return constraints
+
+    def _build_tetrahedral_strain_constraints(
+        self,
+        state: SimulationState,
+        generated_specs: tuple[TetrahedralStrainConstraintSpec, ...],
+    ) -> TetrahedralStrainConstraints | None:
+        tetrahedron_count = sum(len(spec.particle_a) for spec in generated_specs)
+        if tetrahedron_count == 0:
+            return None
+
+        color_count = _tetrahedral_color_count(generated_specs)
+        constraints = TetrahedralStrainConstraints(
+            tetrahedron_count,
+            state,
+            color_count=color_count,
+        )
+        particle_a = np.zeros(tetrahedron_count, dtype=np.int32)
+        particle_b = np.zeros(tetrahedron_count, dtype=np.int32)
+        particle_c = np.zeros(tetrahedron_count, dtype=np.int32)
+        particle_d = np.zeros(tetrahedron_count, dtype=np.int32)
+        rest_gradients = np.zeros((tetrahedron_count, 4, 3), dtype=np.float32)
+        volumes = np.zeros(tetrahedron_count, dtype=np.float32)
+        compliances = np.zeros((tetrahedron_count, 6, 6), dtype=np.float32)
+        damping_betas = np.zeros(tetrahedron_count, dtype=np.float32)
+        colors = np.zeros(tetrahedron_count, dtype=np.int32)
+
+        offset = 0
+        for spec in generated_specs:
+            count = len(spec.particle_a)
+            if (
+                len(spec.particle_b) != count
+                or len(spec.particle_c) != count
+                or len(spec.particle_d) != count
+            ):
+                raise ValueError("tetrahedron particle arrays must have matching lengths")
+            if (
+                len(spec.rest_gradients) != count
+                or len(spec.volumes) != count
+                or len(spec.compliances) != count
+            ):
+                raise ValueError("tetrahedron scalar arrays must match particle_a")
+            if spec.damping_betas is not None and len(spec.damping_betas) != count:
+                raise ValueError("tetrahedron damping_betas length must match particle_a")
+            particle_a[offset : offset + count] = np.asarray(spec.particle_a, dtype=np.int32)
+            particle_b[offset : offset + count] = np.asarray(spec.particle_b, dtype=np.int32)
+            particle_c[offset : offset + count] = np.asarray(spec.particle_c, dtype=np.int32)
+            particle_d[offset : offset + count] = np.asarray(spec.particle_d, dtype=np.int32)
+            rest_gradients[offset : offset + count] = np.asarray(
+                spec.rest_gradients,
+                dtype=np.float32,
+            )
+            volumes[offset : offset + count] = np.asarray(spec.volumes, dtype=np.float32)
+            compliances[offset : offset + count] = np.asarray(
+                spec.compliances,
+                dtype=np.float32,
+            )
+            if spec.damping_betas is not None:
+                damping_betas[offset : offset + count] = np.asarray(
+                    spec.damping_betas,
+                    dtype=np.float32,
+                )
+            if spec.colors is not None:
+                if len(spec.colors) != count:
+                    raise ValueError("tetrahedron colors length must match particle_a")
+                colors[offset : offset + count] = np.asarray(spec.colors, dtype=np.int32)
+            offset += count
+
+        constraints.tetrahedron_count[None] = tetrahedron_count
+        constraints.particle_a.from_numpy(particle_a)
+        constraints.particle_b.from_numpy(particle_b)
+        constraints.particle_c.from_numpy(particle_c)
+        constraints.particle_d.from_numpy(particle_d)
+        constraints.rest_grad.from_numpy(rest_gradients)
+        constraints.volume.from_numpy(volumes)
+        constraints.compliance.from_numpy(compliances)
+        constraints.damping_beta.from_numpy(damping_betas)
+        constraints.color.from_numpy(colors)
+        constraints.lambda_accum.from_numpy(
+            np.zeros((tetrahedron_count, 6), dtype=np.float32),
+        )
+        return constraints
+
     def _build_shape_matching_constraints(
         self,
         state: SimulationState,
@@ -757,6 +1407,26 @@ class Scene:
                     particle_range=particle_range,
                     local_positions=local_positions,
                     transform=transform,
+                )
+            )
+        return controllers
+
+    def _build_soft_body_frame_controllers(
+        self,
+        state: SimulationState,
+        generated_assets: tuple[tuple[ParticleRange, np.ndarray, AssetTransform, str], ...],
+    ) -> list[SceneController]:
+        controllers: list[SceneController] = []
+        for particle_range, local_positions, transform, frame_control in generated_assets:
+            mode = frame_control.lower()
+            controllers.append(
+                SoftBodyFrameController(
+                    state=state,
+                    particle_range=particle_range,
+                    local_positions=local_positions,
+                    transform=transform,
+                    lock_translation=mode in ("center_fixed", "fixed_frame"),
+                    lock_rotation=mode == "fixed_frame",
                 )
             )
         return controllers
@@ -870,6 +1540,18 @@ class Scene:
             _validate_lattice(spec.shape, spec.spacing, spec.particle_mass)
         for _, spec in self._elastic_box_specs:
             _validate_elastic_box(spec)
+        for _, spec in self._cantilever_beam_specs:
+            _validate_cantilever_beam(spec)
+        for _, spec in self._triangular_fem_cup_specs:
+            _validate_triangular_fem_cup_2d(spec)
+        for _, spec in self._tetrahedral_fem_cup_specs:
+            _validate_tetrahedral_fem_cup_3d(spec)
+        for _, spec in self._tetrahedral_cantilever_beam_specs:
+            _validate_tetrahedral_cantilever_beam(spec)
+        for _, spec in self._tetrahedral_shell_asset_specs:
+            _validate_tetrahedral_shell_asset(spec)
+        for _, spec in self._triangular_shell_asset_specs:
+            _validate_triangular_shell_asset(spec)
         for _, spec in self._asset_specs:
             _validate_asset(spec)
         for _, spec in self._fluid_specs:
@@ -946,7 +1628,7 @@ class Scene:
     def _next_name(self, prefix: str) -> str:
         return (
             f"{prefix}_"
-            f"{len(self._particle_specs) + len(self._elastic_box_specs) + len(self._asset_specs) + len(self._fluid_specs)}"
+            f"{len(self._particle_specs) + len(self._elastic_box_specs) + len(self._cantilever_beam_specs) + len(self._triangular_fem_cup_specs) + len(self._tetrahedral_fem_cup_specs) + len(self._tetrahedral_cantilever_beam_specs) + len(self._tetrahedral_shell_asset_specs) + len(self._triangular_shell_asset_specs) + len(self._asset_specs) + len(self._fluid_specs)}"
         )
 
     def _next_collider_name(self, prefix: str) -> str:
@@ -987,6 +1669,8 @@ def _validate_asset(spec: ShapeMatchingAssetSpec) -> None:
         raise ValueError("asset sampling_mode must be 'solid' or 'surface'")
     if spec.motion.lower() not in ("dynamic", "fixed", "kinematic"):
         raise ValueError("asset motion must be 'dynamic', 'fixed', or 'kinematic'")
+    if spec.frame_control.lower() not in ("free", "center_fixed", "fixed_frame"):
+        raise ValueError("asset frame_control must be 'free', 'center_fixed', or 'fixed_frame'")
     if spec.spacing <= 0.0:
         raise ValueError("asset spacing must be positive")
     if spec.particle_mass <= 0.0:
@@ -1003,6 +1687,16 @@ def _validate_asset_transform(transform: AssetTransform) -> None:
     _validate_vec3(transform.rotation_euler, "asset rotation_euler")
     _validate_vec3(transform.linear_velocity, "asset linear_velocity")
     _validate_vec3(transform.angular_velocity, "asset angular_velocity")
+    if transform.rotation_min_euler is not None:
+        _validate_vec3(transform.rotation_min_euler, "asset rotation_min_euler")
+    if transform.rotation_max_euler is not None:
+        _validate_vec3(transform.rotation_max_euler, "asset rotation_max_euler")
+    if transform.rotation_min_euler is not None and transform.rotation_max_euler is not None:
+        if any(
+            transform.rotation_min_euler[i] > transform.rotation_max_euler[i]
+            for i in range(3)
+        ):
+            raise ValueError("asset rotation_min_euler must not exceed rotation_max_euler")
     if isinstance(transform.scale, tuple):
         _validate_vec3(transform.scale, "asset scale")
         if any(component <= 0.0 for component in transform.scale):
@@ -1033,6 +1727,1065 @@ def _validate_elastic_box(spec: ElasticBoxSpec) -> None:
         raise ValueError("elastic box bend_damping_beta must be non-negative")
     if any(_axis_count(spec.min_corner[i], spec.max_corner[i], spec.spacing) < 2 for i in range(3)):
         raise ValueError("elastic box needs at least two samples on each axis")
+
+
+def _validate_cantilever_beam(spec: CantileverBeamSpec) -> None:
+    _validate_vec3(spec.origin, "cantilever origin")
+    if spec.length <= 0.0:
+        raise ValueError("cantilever length must be positive")
+    if spec.height <= 0.0:
+        raise ValueError("cantilever height must be positive")
+    if spec.segments_x < 1:
+        raise ValueError("cantilever segments_x must be at least 1")
+    if spec.segments_y < 1:
+        raise ValueError("cantilever segments_y must be at least 1")
+    if spec.thickness <= 0.0:
+        raise ValueError("cantilever thickness must be positive")
+    if spec.density <= 0.0:
+        raise ValueError("cantilever density must be positive")
+    if spec.youngs_modulus <= 0.0:
+        raise ValueError("cantilever youngs_modulus must be positive")
+    if spec.poisson_ratio < 0.0 or spec.poisson_ratio >= 0.49:
+        raise ValueError("cantilever poisson_ratio must be in [0, 0.49)")
+    if spec.damping_beta < 0.0:
+        raise ValueError("cantilever damping_beta must be non-negative")
+
+
+def _validate_triangular_fem_cup_2d(spec: TriangularFemCup2DSpec) -> None:
+    _validate_vec3(spec.origin, "triangular FEM cup origin")
+    if spec.width <= 0.0:
+        raise ValueError("triangular FEM cup width must be positive")
+    if spec.height <= 0.0:
+        raise ValueError("triangular FEM cup height must be positive")
+    if spec.wall_thickness <= 0.0:
+        raise ValueError("triangular FEM cup wall_thickness must be positive")
+    if spec.wall_thickness >= spec.width * 0.5:
+        raise ValueError("triangular FEM cup wall_thickness must be less than half width")
+    if spec.wall_thickness >= spec.height:
+        raise ValueError("triangular FEM cup wall_thickness must be less than height")
+    if spec.segments_x < 2:
+        raise ValueError("triangular FEM cup segments_x must be at least 2")
+    if spec.segments_y < 2:
+        raise ValueError("triangular FEM cup segments_y must be at least 2")
+    dx = spec.width / float(spec.segments_x)
+    dy = spec.height / float(spec.segments_y)
+    tolerance = 1.0e-9
+    if spec.wall_thickness + tolerance < 0.5 * dx or spec.wall_thickness + tolerance < 0.5 * dy:
+        raise ValueError("triangular FEM cup wall_thickness is too thin for the grid")
+    if spec.thickness <= 0.0:
+        raise ValueError("triangular FEM cup thickness must be positive")
+    if spec.density <= 0.0:
+        raise ValueError("triangular FEM cup density must be positive")
+    if spec.youngs_modulus <= 0.0:
+        raise ValueError("triangular FEM cup youngs_modulus must be positive")
+    if spec.poisson_ratio < 0.0 or spec.poisson_ratio >= 0.49:
+        raise ValueError("triangular FEM cup poisson_ratio must be in [0, 0.49)")
+    if spec.damping_beta < 0.0:
+        raise ValueError("triangular FEM cup damping_beta must be non-negative")
+    if spec.motion.lower() not in ("dynamic", "fixed", "kinematic"):
+        raise ValueError("triangular FEM cup motion must be 'dynamic', 'fixed', or 'kinematic'")
+    if spec.frame_control.lower() not in ("free", "center_fixed", "fixed_frame"):
+        raise ValueError(
+            "triangular FEM cup frame_control must be 'free', 'center_fixed', or 'fixed_frame'"
+        )
+    _validate_asset_transform(spec.transform)
+
+
+def _validate_tetrahedral_fem_cup_3d(spec: TetrahedralFemCup3DSpec) -> None:
+    _validate_vec3(spec.origin, "tetrahedral FEM cup origin")
+    if spec.width <= 0.0:
+        raise ValueError("tetrahedral FEM cup width must be positive")
+    if spec.height <= 0.0:
+        raise ValueError("tetrahedral FEM cup height must be positive")
+    if spec.depth <= 0.0:
+        raise ValueError("tetrahedral FEM cup depth must be positive")
+    if spec.wall_thickness <= 0.0:
+        raise ValueError("tetrahedral FEM cup wall_thickness must be positive")
+    if spec.wall_thickness >= spec.width * 0.5:
+        raise ValueError("tetrahedral FEM cup wall_thickness must be less than half width")
+    if spec.wall_thickness >= spec.depth * 0.5:
+        raise ValueError("tetrahedral FEM cup wall_thickness must be less than half depth")
+    if spec.wall_thickness >= spec.height:
+        raise ValueError("tetrahedral FEM cup wall_thickness must be less than height")
+    if spec.segments_x < 2 or spec.segments_y < 2 or spec.segments_z < 2:
+        raise ValueError("tetrahedral FEM cup segment counts must be at least 2")
+    dx = spec.width / float(spec.segments_x)
+    dy = spec.height / float(spec.segments_y)
+    dz = spec.depth / float(spec.segments_z)
+    tolerance = 1.0e-9
+    if (
+        spec.wall_thickness + tolerance < 0.5 * dx
+        or spec.wall_thickness + tolerance < 0.5 * dy
+        or spec.wall_thickness + tolerance < 0.5 * dz
+    ):
+        raise ValueError("tetrahedral FEM cup wall_thickness is too thin for the grid")
+    if spec.density <= 0.0:
+        raise ValueError("tetrahedral FEM cup density must be positive")
+    if spec.youngs_modulus <= 0.0:
+        raise ValueError("tetrahedral FEM cup youngs_modulus must be positive")
+    if spec.poisson_ratio < 0.0 or spec.poisson_ratio >= 0.49:
+        raise ValueError("tetrahedral FEM cup poisson_ratio must be in [0, 0.49)")
+    if spec.damping_beta < 0.0:
+        raise ValueError("tetrahedral FEM cup damping_beta must be non-negative")
+
+
+def _validate_tetrahedral_cantilever_beam(
+    spec: TetrahedralCantileverBeamSpec,
+) -> None:
+    _validate_vec3(spec.origin, "tetrahedral cantilever origin")
+    if spec.length <= 0.0:
+        raise ValueError("tetrahedral cantilever length must be positive")
+    if spec.height <= 0.0:
+        raise ValueError("tetrahedral cantilever height must be positive")
+    if spec.depth <= 0.0:
+        raise ValueError("tetrahedral cantilever depth must be positive")
+    if spec.segments_x < 1:
+        raise ValueError("tetrahedral cantilever segments_x must be at least 1")
+    if spec.segments_y < 1:
+        raise ValueError("tetrahedral cantilever segments_y must be at least 1")
+    if spec.segments_z < 1:
+        raise ValueError("tetrahedral cantilever segments_z must be at least 1")
+    if spec.density <= 0.0:
+        raise ValueError("tetrahedral cantilever density must be positive")
+    if spec.youngs_modulus <= 0.0:
+        raise ValueError("tetrahedral cantilever youngs_modulus must be positive")
+    if spec.poisson_ratio < 0.0 or spec.poisson_ratio >= 0.49:
+        raise ValueError("tetrahedral cantilever poisson_ratio must be in [0, 0.49)")
+    if spec.damping_beta < 0.0:
+        raise ValueError("tetrahedral cantilever damping_beta must be non-negative")
+
+
+def _validate_tetrahedral_shell_asset(spec: TetrahedralShellAssetSpec) -> None:
+    if not Path(spec.path).exists():
+        raise ValueError(f"tetrahedral shell asset path does not exist: {spec.path}")
+    if spec.voxel_pitch <= 0.0:
+        raise ValueError("tetrahedral shell asset voxel_pitch must be positive")
+    if spec.density <= 0.0:
+        raise ValueError("tetrahedral shell asset density must be positive")
+    if spec.youngs_modulus <= 0.0:
+        raise ValueError("tetrahedral shell asset youngs_modulus must be positive")
+    if spec.poisson_ratio < 0.0 or spec.poisson_ratio >= 0.49:
+        raise ValueError("tetrahedral shell asset poisson_ratio must be in [0, 0.49)")
+    if spec.damping_beta < 0.0:
+        raise ValueError("tetrahedral shell asset damping_beta must be non-negative")
+    _validate_asset_transform(spec.transform)
+
+
+def _validate_triangular_shell_asset(spec: TriangularShellAssetSpec) -> None:
+    if not Path(spec.path).exists():
+        raise ValueError(f"triangular shell asset path does not exist: {spec.path}")
+    if spec.cluster_pitch < 0.0:
+        raise ValueError("triangular shell asset cluster_pitch must be non-negative")
+    if spec.max_edge_length < 0.0:
+        raise ValueError("triangular shell asset max_edge_length must be non-negative")
+    if spec.thickness <= 0.0:
+        raise ValueError("triangular shell asset thickness must be positive")
+    if spec.density <= 0.0:
+        raise ValueError("triangular shell asset density must be positive")
+    if spec.youngs_modulus <= 0.0:
+        raise ValueError("triangular shell asset youngs_modulus must be positive")
+    if spec.poisson_ratio < 0.0 or spec.poisson_ratio >= 0.49:
+        raise ValueError("triangular shell asset poisson_ratio must be in [0, 0.49)")
+    if spec.damping_beta < 0.0:
+        raise ValueError("triangular shell asset damping_beta must be non-negative")
+    if spec.bending_compliance < 0.0:
+        raise ValueError("triangular shell asset bending_compliance must be non-negative")
+    if spec.bending_damping_beta < 0.0:
+        raise ValueError("triangular shell asset bending_damping_beta must be non-negative")
+    if spec.motion.lower() not in ("dynamic", "fixed", "kinematic"):
+        raise ValueError("triangular shell asset motion must be 'dynamic', 'fixed', or 'kinematic'")
+    if spec.frame_control.lower() not in ("free", "center_fixed", "fixed_frame"):
+        raise ValueError(
+            "triangular shell asset frame_control must be 'free', 'center_fixed', or 'fixed_frame'"
+        )
+    _validate_asset_transform(spec.transform)
+
+
+def _local_positions_from_transformed_asset(
+    positions: np.ndarray,
+    transform: AssetTransform,
+) -> np.ndarray:
+    rotation = rotation_matrix_xyz(transform.rotation_euler)
+    translation = np.asarray(transform.translation, dtype=np.float32)
+    return np.ascontiguousarray(
+        (np.asarray(positions, dtype=np.float32) - translation[None, :]) @ rotation,
+        dtype=np.float32,
+    )
+
+
+def _apply_asset_transform_to_positions(
+    positions: np.ndarray,
+    transform: AssetTransform,
+) -> np.ndarray:
+    if isinstance(transform.scale, tuple):
+        scale = np.asarray(transform.scale, dtype=np.float32)
+    else:
+        scale = np.full(3, float(transform.scale), dtype=np.float32)
+    rotation = rotation_matrix_xyz(transform.rotation_euler)
+    translation = np.asarray(transform.translation, dtype=np.float32)
+    scaled = np.asarray(positions, dtype=np.float32) * scale[None, :]
+    return np.ascontiguousarray(
+        scaled @ rotation.T + translation[None, :],
+        dtype=np.float32,
+    )
+
+
+def _cantilever_beam_particles_and_constraints(
+    spec: CantileverBeamSpec,
+    global_offset: int,
+) -> tuple[np.ndarray, np.ndarray, TriangleStrainConstraintSpec]:
+    nx = spec.segments_x + 1
+    ny = spec.segments_y + 1
+    dx = spec.length / float(spec.segments_x)
+    dy = spec.height / float(spec.segments_y)
+
+    positions = np.zeros((nx * ny, 3), dtype=np.float32)
+    masses = np.zeros(nx * ny, dtype=np.float64)
+
+    def local_index(ix: int, iy: int) -> int:
+        return iy * nx + ix
+
+    for iy in range(ny):
+        for ix in range(nx):
+            positions[local_index(ix, iy)] = (
+                spec.origin[0] + dx * ix,
+                spec.origin[1] + dy * iy,
+                spec.origin[2],
+            )
+
+    local_triangles: list[tuple[int, int, int]] = []
+    for iy in range(spec.segments_y):
+        for ix in range(spec.segments_x):
+            p00 = local_index(ix, iy)
+            p10 = local_index(ix + 1, iy)
+            p01 = local_index(ix, iy + 1)
+            p11 = local_index(ix + 1, iy + 1)
+            local_triangles.append((p00, p10, p11))
+            local_triangles.append((p00, p11, p01))
+
+    lame_mu = spec.youngs_modulus / (2.0 * (1.0 + spec.poisson_ratio))
+    lame_lambda = (
+        spec.youngs_modulus
+        * spec.poisson_ratio
+        / ((1.0 + spec.poisson_ratio) * (1.0 - 2.0 * spec.poisson_ratio))
+    )
+    stiffness = np.array(
+        [
+            [lame_lambda + 2.0 * lame_mu, lame_lambda, 0.0],
+            [lame_lambda, lame_lambda + 2.0 * lame_mu, 0.0],
+            [0.0, 0.0, 2.0 * lame_mu],
+        ],
+        dtype=np.float64,
+    )
+    material_compliance = np.linalg.inv(stiffness)
+
+    particle_a: list[int] = []
+    particle_b: list[int] = []
+    particle_c: list[int] = []
+    rest_gradients: list[list[tuple[float, float]]] = []
+    areas: list[float] = []
+    compliances: list[list[list[float]]] = []
+    damping_betas: list[float] = []
+
+    for a, b, c in local_triangles:
+        area, gradients = _triangle_area_and_rest_gradients(positions, a, b, c)
+        if area <= 0.0:
+            raise ValueError("cantilever triangles must have positive rest area")
+
+        triangle_mass = spec.density * area * spec.thickness
+        for local in (a, b, c):
+            masses[local] += triangle_mass / 3.0
+
+        particle_a.append(global_offset + a)
+        particle_b.append(global_offset + b)
+        particle_c.append(global_offset + c)
+        rest_gradients.append(gradients)
+        areas.append(area)
+        compliances.append(
+            (material_compliance / (area * spec.thickness)).astype(np.float32).tolist()
+        )
+        damping_betas.append(spec.damping_beta)
+
+    inv_masses = np.zeros(nx * ny, dtype=np.float32)
+    for iy in range(ny):
+        for ix in range(nx):
+            local = local_index(ix, iy)
+            fixed = spec.fix_left and ix == 0
+            if not fixed:
+                inv_masses[local] = 1.0 / float(masses[local])
+
+    colors = _color_triangles_greedy(particle_a, particle_b, particle_c)
+    return (
+        positions,
+        inv_masses,
+        TriangleStrainConstraintSpec(
+            particle_a=particle_a,
+            particle_b=particle_b,
+            particle_c=particle_c,
+            rest_gradients=rest_gradients,
+            areas=areas,
+            compliances=compliances,
+            damping_betas=damping_betas,
+            colors=colors,
+        ),
+    )
+
+
+def _triangular_shell_asset_particles_and_constraints(
+    spec: TriangularShellAssetSpec,
+    global_offset: int,
+) -> tuple[
+    np.ndarray,
+    np.ndarray,
+    TriangleStrainConstraintSpec,
+    DistanceConstraintSpec | None,
+]:
+    shell = triangular_shell_from_mesh(
+        spec.path,
+        transform=spec.transform,
+        cluster_pitch=spec.cluster_pitch,
+        max_edge_length=spec.max_edge_length,
+    )
+    positions = shell.positions
+    faces = shell.faces
+    masses = np.zeros(len(positions), dtype=np.float64)
+
+    lame_mu = spec.youngs_modulus / (2.0 * (1.0 + spec.poisson_ratio))
+    lame_lambda = (
+        spec.youngs_modulus
+        * spec.poisson_ratio
+        / ((1.0 + spec.poisson_ratio) * (1.0 - 2.0 * spec.poisson_ratio))
+    )
+    stiffness = np.array(
+        [
+            [lame_lambda + 2.0 * lame_mu, lame_lambda, 0.0],
+            [lame_lambda, lame_lambda + 2.0 * lame_mu, 0.0],
+            [0.0, 0.0, 2.0 * lame_mu],
+        ],
+        dtype=np.float64,
+    )
+    material_compliance = np.linalg.inv(stiffness)
+
+    particle_a: list[int] = []
+    particle_b: list[int] = []
+    particle_c: list[int] = []
+    rest_gradients: list[list[tuple[float, float]]] = []
+    areas: list[float] = []
+    compliances: list[list[list[float]]] = []
+    damping_betas: list[float] = []
+
+    for face in faces:
+        a, b, c = (int(face[0]), int(face[1]), int(face[2]))
+        area, gradients = _surface_triangle_area_and_rest_gradients(positions, a, b, c)
+        if area <= 0.0:
+            continue
+
+        triangle_mass = spec.density * area * spec.thickness
+        for local in (a, b, c):
+            masses[local] += triangle_mass / 3.0
+
+        particle_a.append(global_offset + a)
+        particle_b.append(global_offset + b)
+        particle_c.append(global_offset + c)
+        rest_gradients.append(gradients)
+        areas.append(area)
+        compliances.append(
+            (material_compliance / (area * spec.thickness)).astype(np.float32).tolist()
+        )
+        damping_betas.append(spec.damping_beta)
+
+    if not particle_a:
+        raise ValueError("triangular shell asset produced no valid triangles")
+
+    bottom_y = float(np.min(positions[:, 1]))
+    fixed_limit_y = bottom_y + max(spec.cluster_pitch, spec.thickness) * 1.5
+    inv_masses = np.zeros(len(positions), dtype=np.float32)
+    if spec.motion.lower() == "dynamic":
+        for local, position in enumerate(positions):
+            fixed = spec.fix_bottom and float(position[1]) <= fixed_limit_y
+            if not fixed:
+                if masses[local] <= 0.0:
+                    raise ValueError("triangular shell asset vertex has zero lumped mass")
+                inv_masses[local] = 1.0 / float(masses[local])
+
+    triangle_colors = _color_triangles_greedy(particle_a, particle_b, particle_c)
+    triangle_spec = TriangleStrainConstraintSpec(
+        particle_a=particle_a,
+        particle_b=particle_b,
+        particle_c=particle_c,
+        rest_gradients=rest_gradients,
+        areas=areas,
+        compliances=compliances,
+        damping_betas=damping_betas,
+        colors=triangle_colors,
+    )
+    bending_spec = _triangular_shell_bending_distance_constraints(
+        positions,
+        faces,
+        global_offset,
+        spec.bending_compliance,
+        spec.bending_damping_beta,
+    )
+    return (
+        positions,
+        inv_masses,
+        triangle_spec,
+        bending_spec,
+    )
+
+
+def _surface_triangle_area_and_rest_gradients(
+    positions: np.ndarray,
+    a: int,
+    b: int,
+    c: int,
+) -> tuple[float, list[tuple[float, float]]]:
+    pa = positions[a].astype(np.float64)
+    pb = positions[b].astype(np.float64)
+    pc = positions[c].astype(np.float64)
+    edge_ab = pb - pa
+    edge_ac = pc - pa
+    normal = np.cross(edge_ab, edge_ac)
+    area = 0.5 * float(np.linalg.norm(normal))
+    if area <= 0.0:
+        return 0.0, [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0)]
+
+    u = edge_ab / float(np.linalg.norm(edge_ab))
+    n = normal / float(np.linalg.norm(normal))
+    v = np.cross(n, u)
+    local_b = (float(np.dot(edge_ab, u)), 0.0)
+    local_c = (float(np.dot(edge_ac, u)), float(np.dot(edge_ac, v)))
+    rest_edges = np.array(
+        [
+            [local_b[0], local_c[0]],
+            [local_b[1], local_c[1]],
+        ],
+        dtype=np.float64,
+    )
+    inverse_edges = np.linalg.inv(rest_edges)
+    grad_b = inverse_edges[0]
+    grad_c = inverse_edges[1]
+    grad_a = -grad_b - grad_c
+    return (
+        area,
+        [
+            (float(grad_a[0]), float(grad_a[1])),
+            (float(grad_b[0]), float(grad_b[1])),
+            (float(grad_c[0]), float(grad_c[1])),
+        ],
+    )
+
+
+def _triangular_shell_bending_distance_constraints(
+    positions: np.ndarray,
+    faces: np.ndarray,
+    global_offset: int,
+    compliance: float,
+    damping_beta: float,
+) -> DistanceConstraintSpec | None:
+    if compliance <= 0.0:
+        return None
+
+    edge_to_opposites: dict[tuple[int, int], list[int]] = {}
+    for face in faces:
+        a, b, c = (int(face[0]), int(face[1]), int(face[2]))
+        for i, j, opposite in ((a, b, c), (b, c, a), (c, a, b)):
+            key = (i, j) if i < j else (j, i)
+            edge_to_opposites.setdefault(key, []).append(opposite)
+
+    edge_params: dict[tuple[int, int], tuple[float, float]] = {}
+    for opposites in edge_to_opposites.values():
+        if len(opposites) == 2 and opposites[0] != opposites[1]:
+            _add_unique_edge(
+                edge_params,
+                opposites[0],
+                opposites[1],
+                compliance,
+                damping_beta,
+            )
+
+    if not edge_params:
+        return None
+
+    particle_i: list[int] = []
+    particle_j: list[int] = []
+    rest_lengths: list[float] = []
+    compliances: list[float] = []
+    damping_betas: list[float] = []
+    for (local_i, local_j), (edge_compliance, edge_damping_beta) in edge_params.items():
+        particle_i.append(global_offset + local_i)
+        particle_j.append(global_offset + local_j)
+        delta = positions[local_i] - positions[local_j]
+        rest_lengths.append(float(np.sqrt(np.dot(delta, delta))))
+        compliances.append(edge_compliance)
+        damping_betas.append(edge_damping_beta)
+
+    colors = _color_edges_greedy(particle_i, particle_j)
+    return DistanceConstraintSpec(
+        particle_i=particle_i,
+        particle_j=particle_j,
+        rest_lengths=rest_lengths,
+        compliances=compliances,
+        damping_betas=damping_betas,
+        colors=colors,
+    )
+
+
+def _tetrahedral_cantilever_beam_particles_and_constraints(
+    spec: TetrahedralCantileverBeamSpec,
+    global_offset: int,
+) -> tuple[np.ndarray, np.ndarray, TetrahedralStrainConstraintSpec]:
+    nx = spec.segments_x + 1
+    ny = spec.segments_y + 1
+    nz = spec.segments_z + 1
+    dx = spec.length / float(spec.segments_x)
+    dy = spec.height / float(spec.segments_y)
+    dz = spec.depth / float(spec.segments_z)
+
+    positions = np.zeros((nx * ny * nz, 3), dtype=np.float32)
+    masses = np.zeros(nx * ny * nz, dtype=np.float64)
+
+    def local_index(ix: int, iy: int, iz: int) -> int:
+        return (iz * ny + iy) * nx + ix
+
+    for iz in range(nz):
+        for iy in range(ny):
+            for ix in range(nx):
+                positions[local_index(ix, iy, iz)] = (
+                    spec.origin[0] + dx * ix,
+                    spec.origin[1] + dy * iy,
+                    spec.origin[2] + dz * iz,
+                )
+
+    local_tetrahedra: list[tuple[int, int, int, int]] = []
+    for iz in range(spec.segments_z):
+        for iy in range(spec.segments_y):
+            for ix in range(spec.segments_x):
+                p000 = local_index(ix, iy, iz)
+                p100 = local_index(ix + 1, iy, iz)
+                p010 = local_index(ix, iy + 1, iz)
+                p110 = local_index(ix + 1, iy + 1, iz)
+                p001 = local_index(ix, iy, iz + 1)
+                p101 = local_index(ix + 1, iy, iz + 1)
+                p011 = local_index(ix, iy + 1, iz + 1)
+                p111 = local_index(ix + 1, iy + 1, iz + 1)
+                local_tetrahedra.extend(
+                    (
+                        (p000, p100, p110, p111),
+                        (p000, p110, p010, p111),
+                        (p000, p010, p011, p111),
+                        (p000, p011, p001, p111),
+                        (p000, p001, p101, p111),
+                        (p000, p101, p100, p111),
+                    )
+                )
+
+    lame_mu = spec.youngs_modulus / (2.0 * (1.0 + spec.poisson_ratio))
+    lame_lambda = (
+        spec.youngs_modulus
+        * spec.poisson_ratio
+        / ((1.0 + spec.poisson_ratio) * (1.0 - 2.0 * spec.poisson_ratio))
+    )
+    # C stores tensor shear strains E_ij. Using 4mu on shear diagonals keeps
+    # 0.5 * C^T K C equivalent to the isotropic StVK strain energy density.
+    stiffness = np.array(
+        [
+            [lame_lambda + 2.0 * lame_mu, lame_lambda, lame_lambda, 0.0, 0.0, 0.0],
+            [lame_lambda, lame_lambda + 2.0 * lame_mu, lame_lambda, 0.0, 0.0, 0.0],
+            [lame_lambda, lame_lambda, lame_lambda + 2.0 * lame_mu, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 4.0 * lame_mu, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 4.0 * lame_mu, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 4.0 * lame_mu],
+        ],
+        dtype=np.float64,
+    )
+    material_compliance = np.linalg.inv(stiffness)
+
+    particle_a: list[int] = []
+    particle_b: list[int] = []
+    particle_c: list[int] = []
+    particle_d: list[int] = []
+    rest_gradients: list[list[tuple[float, float, float]]] = []
+    volumes: list[float] = []
+    compliances: list[list[list[float]]] = []
+    damping_betas: list[float] = []
+
+    for tetrahedron in local_tetrahedra:
+        oriented, volume, gradients = _tetrahedron_volume_and_rest_gradients(
+            positions,
+            tetrahedron,
+        )
+        if volume <= 0.0:
+            raise ValueError("tetrahedral cantilever tetrahedra must have positive volume")
+        a, b, c, d = oriented
+
+        tetrahedron_mass = spec.density * volume
+        for local in (a, b, c, d):
+            masses[local] += tetrahedron_mass / 4.0
+
+        particle_a.append(global_offset + a)
+        particle_b.append(global_offset + b)
+        particle_c.append(global_offset + c)
+        particle_d.append(global_offset + d)
+        rest_gradients.append(gradients)
+        volumes.append(volume)
+        compliances.append((material_compliance / volume).astype(np.float32).tolist())
+        damping_betas.append(spec.damping_beta)
+
+    inv_masses = np.zeros(nx * ny * nz, dtype=np.float32)
+    for iz in range(nz):
+        for iy in range(ny):
+            for ix in range(nx):
+                local = local_index(ix, iy, iz)
+                fixed = spec.fix_left and ix == 0
+                if not fixed:
+                    if masses[local] <= 0.0:
+                        raise ValueError("tetrahedral cantilever vertex has zero lumped mass")
+                    inv_masses[local] = 1.0 / float(masses[local])
+
+    colors = _color_tetrahedra_greedy(particle_a, particle_b, particle_c, particle_d)
+    return (
+        positions,
+        inv_masses,
+        TetrahedralStrainConstraintSpec(
+            particle_a=particle_a,
+            particle_b=particle_b,
+            particle_c=particle_c,
+            particle_d=particle_d,
+            rest_gradients=rest_gradients,
+            volumes=volumes,
+            compliances=compliances,
+            damping_betas=damping_betas,
+            colors=colors,
+        ),
+    )
+
+
+def _tetrahedral_shell_asset_particles_and_constraints(
+    spec: TetrahedralShellAssetSpec,
+    global_offset: int,
+) -> tuple[np.ndarray, np.ndarray, TetrahedralStrainConstraintSpec]:
+    shell = tetrahedralize_mesh_surface_shell(
+        spec.path,
+        voxel_pitch=spec.voxel_pitch,
+        transform=spec.transform,
+    )
+    positions = shell.positions
+    if len(shell.tetrahedra) == 0:
+        raise ValueError("tetrahedral shell asset produced no tetrahedra")
+
+    masses = np.zeros(len(positions), dtype=np.float64)
+
+    lame_mu = spec.youngs_modulus / (2.0 * (1.0 + spec.poisson_ratio))
+    lame_lambda = (
+        spec.youngs_modulus
+        * spec.poisson_ratio
+        / ((1.0 + spec.poisson_ratio) * (1.0 - 2.0 * spec.poisson_ratio))
+    )
+    # C stores tensor shear strains E_ij. Using 4mu on shear diagonals keeps
+    # 0.5 * C^T K C equivalent to isotropic StVK energy density.
+    stiffness = np.array(
+        [
+            [lame_lambda + 2.0 * lame_mu, lame_lambda, lame_lambda, 0.0, 0.0, 0.0],
+            [lame_lambda, lame_lambda + 2.0 * lame_mu, lame_lambda, 0.0, 0.0, 0.0],
+            [lame_lambda, lame_lambda, lame_lambda + 2.0 * lame_mu, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 4.0 * lame_mu, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 4.0 * lame_mu, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 4.0 * lame_mu],
+        ],
+        dtype=np.float64,
+    )
+    material_compliance = np.linalg.inv(stiffness)
+
+    particle_a: list[int] = []
+    particle_b: list[int] = []
+    particle_c: list[int] = []
+    particle_d: list[int] = []
+    rest_gradients: list[list[tuple[float, float, float]]] = []
+    volumes: list[float] = []
+    compliances: list[list[list[float]]] = []
+    damping_betas: list[float] = []
+
+    for tetrahedron in shell.tetrahedra:
+        oriented, volume, gradients = _tetrahedron_volume_and_rest_gradients(
+            positions,
+            tetrahedron,
+        )
+        if volume <= 0.0:
+            raise ValueError("tetrahedral shell asset tetrahedra must have positive volume")
+        a, b, c, d = oriented
+
+        tetrahedron_mass = spec.density * volume
+        for local in (a, b, c, d):
+            masses[local] += tetrahedron_mass / 4.0
+
+        particle_a.append(global_offset + a)
+        particle_b.append(global_offset + b)
+        particle_c.append(global_offset + c)
+        particle_d.append(global_offset + d)
+        rest_gradients.append(gradients)
+        volumes.append(volume)
+        compliances.append((material_compliance / volume).astype(np.float32).tolist())
+        damping_betas.append(spec.damping_beta)
+
+    bottom_y = float(np.min(positions[:, 1]))
+    fixed_limit_y = bottom_y + 0.75 * spec.voxel_pitch
+    inv_masses = np.zeros(len(positions), dtype=np.float32)
+    for local, position in enumerate(positions):
+        fixed = spec.fix_bottom and float(position[1]) <= fixed_limit_y
+        if not fixed:
+            if masses[local] <= 0.0:
+                raise ValueError("tetrahedral shell asset vertex has zero lumped mass")
+            inv_masses[local] = 1.0 / float(masses[local])
+
+    colors = _color_tetrahedra_greedy(particle_a, particle_b, particle_c, particle_d)
+    return (
+        positions,
+        inv_masses,
+        TetrahedralStrainConstraintSpec(
+            particle_a=particle_a,
+            particle_b=particle_b,
+            particle_c=particle_c,
+            particle_d=particle_d,
+            rest_gradients=rest_gradients,
+            volumes=volumes,
+            compliances=compliances,
+            damping_betas=damping_betas,
+            colors=colors,
+        ),
+    )
+
+
+def _triangular_fem_cup_2d_particles_and_constraints(
+    spec: TriangularFemCup2DSpec,
+    global_offset: int,
+) -> tuple[np.ndarray, np.ndarray, TriangleStrainConstraintSpec]:
+    dx = spec.width / float(spec.segments_x)
+    dy = spec.height / float(spec.segments_y)
+    vertex_index: dict[tuple[int, int], int] = {}
+    position_list: list[tuple[float, float, float]] = []
+    local_triangles: list[tuple[int, int, int]] = []
+
+    def is_wall_cell(ix: int, iy: int) -> bool:
+        center_x = (float(ix) + 0.5) * dx
+        center_y = (float(iy) + 0.5) * dy
+        return (
+            center_y <= spec.wall_thickness
+            or center_x <= spec.wall_thickness
+            or center_x >= spec.width - spec.wall_thickness
+        )
+
+    def local_index(ix: int, iy: int) -> int:
+        key = (ix, iy)
+        if key not in vertex_index:
+            vertex_index[key] = len(position_list)
+            position_list.append(
+                (
+                    spec.origin[0] + dx * ix,
+                    spec.origin[1] + dy * iy,
+                    spec.origin[2],
+                )
+            )
+        return vertex_index[key]
+
+    for iy in range(spec.segments_y):
+        for ix in range(spec.segments_x):
+            if is_wall_cell(ix, iy):
+                p00 = local_index(ix, iy)
+                p10 = local_index(ix + 1, iy)
+                p01 = local_index(ix, iy + 1)
+                p11 = local_index(ix + 1, iy + 1)
+                local_triangles.append((p00, p10, p11))
+                local_triangles.append((p00, p11, p01))
+
+    if not local_triangles:
+        raise ValueError("triangular FEM cup produced no triangles")
+
+    positions = _apply_asset_transform_to_positions(
+        np.asarray(position_list, dtype=np.float32),
+        spec.transform,
+    )
+    masses = np.zeros(len(positions), dtype=np.float64)
+
+    lame_mu = spec.youngs_modulus / (2.0 * (1.0 + spec.poisson_ratio))
+    lame_lambda = (
+        spec.youngs_modulus
+        * spec.poisson_ratio
+        / ((1.0 + spec.poisson_ratio) * (1.0 - 2.0 * spec.poisson_ratio))
+    )
+    stiffness = np.array(
+        [
+            [lame_lambda + 2.0 * lame_mu, lame_lambda, 0.0],
+            [lame_lambda, lame_lambda + 2.0 * lame_mu, 0.0],
+            [0.0, 0.0, 2.0 * lame_mu],
+        ],
+        dtype=np.float64,
+    )
+    material_compliance = np.linalg.inv(stiffness)
+
+    particle_a: list[int] = []
+    particle_b: list[int] = []
+    particle_c: list[int] = []
+    rest_gradients: list[list[tuple[float, float]]] = []
+    areas: list[float] = []
+    compliances: list[list[list[float]]] = []
+    damping_betas: list[float] = []
+
+    for a, b, c in local_triangles:
+        area, gradients = _triangle_area_and_rest_gradients(positions, a, b, c)
+        if area <= 0.0:
+            raise ValueError("triangular FEM cup triangles must have positive rest area")
+
+        triangle_mass = spec.density * area * spec.thickness
+        for local in (a, b, c):
+            masses[local] += triangle_mass / 3.0
+
+        particle_a.append(global_offset + a)
+        particle_b.append(global_offset + b)
+        particle_c.append(global_offset + c)
+        rest_gradients.append(gradients)
+        areas.append(area)
+        compliances.append(
+            (material_compliance / (area * spec.thickness)).astype(np.float32).tolist()
+        )
+        damping_betas.append(spec.damping_beta)
+
+    inv_masses = np.zeros(len(positions), dtype=np.float32)
+    if spec.motion.lower() == "dynamic":
+        bottom_y = float(np.min(positions[:, 1]))
+        for local, position in enumerate(positions):
+            fixed = spec.fix_bottom and abs(float(position[1]) - bottom_y) <= 1.0e-6
+            if not fixed:
+                if masses[local] <= 0.0:
+                    raise ValueError("triangular FEM cup vertex has zero lumped mass")
+                inv_masses[local] = 1.0 / float(masses[local])
+
+    colors = _color_triangles_greedy(particle_a, particle_b, particle_c)
+    return (
+        positions,
+        inv_masses,
+        TriangleStrainConstraintSpec(
+            particle_a=particle_a,
+            particle_b=particle_b,
+            particle_c=particle_c,
+            rest_gradients=rest_gradients,
+            areas=areas,
+            compliances=compliances,
+            damping_betas=damping_betas,
+            colors=colors,
+        ),
+    )
+
+
+def _tetrahedral_fem_cup_3d_particles_and_constraints(
+    spec: TetrahedralFemCup3DSpec,
+    global_offset: int,
+) -> tuple[np.ndarray, np.ndarray, TetrahedralStrainConstraintSpec]:
+    dx = spec.width / float(spec.segments_x)
+    dy = spec.height / float(spec.segments_y)
+    dz = spec.depth / float(spec.segments_z)
+    vertex_index: dict[tuple[int, int, int], int] = {}
+    position_list: list[tuple[float, float, float]] = []
+    local_tetrahedra: list[tuple[int, int, int, int]] = []
+
+    def is_wall_cell(ix: int, iy: int, iz: int) -> bool:
+        center_x = (float(ix) + 0.5) * dx
+        center_y = (float(iy) + 0.5) * dy
+        center_z = (float(iz) + 0.5) * dz
+        return (
+            center_y <= spec.wall_thickness
+            or center_x <= spec.wall_thickness
+            or center_x >= spec.width - spec.wall_thickness
+            or center_z <= spec.wall_thickness
+            or center_z >= spec.depth - spec.wall_thickness
+        )
+
+    def local_index(ix: int, iy: int, iz: int) -> int:
+        key = (ix, iy, iz)
+        if key not in vertex_index:
+            vertex_index[key] = len(position_list)
+            position_list.append(
+                (
+                    spec.origin[0] + dx * ix,
+                    spec.origin[1] + dy * iy,
+                    spec.origin[2] + dz * iz,
+                )
+            )
+        return vertex_index[key]
+
+    for iy in range(spec.segments_y):
+        for iz in range(spec.segments_z):
+            for ix in range(spec.segments_x):
+                if is_wall_cell(ix, iy, iz):
+                    p000 = local_index(ix, iy, iz)
+                    p100 = local_index(ix + 1, iy, iz)
+                    p010 = local_index(ix, iy + 1, iz)
+                    p110 = local_index(ix + 1, iy + 1, iz)
+                    p001 = local_index(ix, iy, iz + 1)
+                    p101 = local_index(ix + 1, iy, iz + 1)
+                    p011 = local_index(ix, iy + 1, iz + 1)
+                    p111 = local_index(ix + 1, iy + 1, iz + 1)
+                    local_tetrahedra.extend(
+                        (
+                            (p000, p100, p110, p111),
+                            (p000, p110, p010, p111),
+                            (p000, p010, p011, p111),
+                            (p000, p011, p001, p111),
+                            (p000, p001, p101, p111),
+                            (p000, p101, p100, p111),
+                        )
+                    )
+
+    if not local_tetrahedra:
+        raise ValueError("tetrahedral FEM cup produced no tetrahedra")
+
+    positions = np.asarray(position_list, dtype=np.float32)
+    masses = np.zeros(len(positions), dtype=np.float64)
+
+    lame_mu = spec.youngs_modulus / (2.0 * (1.0 + spec.poisson_ratio))
+    lame_lambda = (
+        spec.youngs_modulus
+        * spec.poisson_ratio
+        / ((1.0 + spec.poisson_ratio) * (1.0 - 2.0 * spec.poisson_ratio))
+    )
+    # The shear components in C are tensor strains E_ij rather than engineering
+    # strains 2E_ij, so 0.5 * C^T K C uses 4mu on shear diagonals.
+    stiffness = np.array(
+        [
+            [lame_lambda + 2.0 * lame_mu, lame_lambda, lame_lambda, 0.0, 0.0, 0.0],
+            [lame_lambda, lame_lambda + 2.0 * lame_mu, lame_lambda, 0.0, 0.0, 0.0],
+            [lame_lambda, lame_lambda, lame_lambda + 2.0 * lame_mu, 0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 4.0 * lame_mu, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 4.0 * lame_mu, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 4.0 * lame_mu],
+        ],
+        dtype=np.float64,
+    )
+    material_compliance = np.linalg.inv(stiffness)
+
+    particle_a: list[int] = []
+    particle_b: list[int] = []
+    particle_c: list[int] = []
+    particle_d: list[int] = []
+    rest_gradients: list[list[tuple[float, float, float]]] = []
+    volumes: list[float] = []
+    compliances: list[list[list[float]]] = []
+    damping_betas: list[float] = []
+
+    for tetrahedron in local_tetrahedra:
+        oriented, volume, gradients = _tetrahedron_volume_and_rest_gradients(
+            positions,
+            tetrahedron,
+        )
+        if volume <= 0.0:
+            raise ValueError("tetrahedral FEM cup tetrahedra must have positive rest volume")
+        a, b, c, d = oriented
+
+        tetrahedron_mass = spec.density * volume
+        for local in (a, b, c, d):
+            masses[local] += tetrahedron_mass / 4.0
+
+        particle_a.append(global_offset + a)
+        particle_b.append(global_offset + b)
+        particle_c.append(global_offset + c)
+        particle_d.append(global_offset + d)
+        rest_gradients.append(gradients)
+        volumes.append(volume)
+        compliances.append((material_compliance / volume).astype(np.float32).tolist())
+        damping_betas.append(spec.damping_beta)
+
+    inv_masses = np.zeros(len(positions), dtype=np.float32)
+    bottom_y = spec.origin[1]
+    for local, position in enumerate(positions):
+        fixed = spec.fix_bottom and abs(float(position[1]) - bottom_y) <= 1.0e-6
+        if not fixed:
+            if masses[local] <= 0.0:
+                raise ValueError("tetrahedral FEM cup vertex has zero lumped mass")
+            inv_masses[local] = 1.0 / float(masses[local])
+
+    colors = _color_tetrahedra_greedy(particle_a, particle_b, particle_c, particle_d)
+    return (
+        positions,
+        inv_masses,
+        TetrahedralStrainConstraintSpec(
+            particle_a=particle_a,
+            particle_b=particle_b,
+            particle_c=particle_c,
+            particle_d=particle_d,
+            rest_gradients=rest_gradients,
+            volumes=volumes,
+            compliances=compliances,
+            damping_betas=damping_betas,
+            colors=colors,
+        ),
+    )
+
+
+def _tetrahedron_volume_and_rest_gradients(
+    positions: np.ndarray,
+    tetrahedron: tuple[int, int, int, int],
+) -> tuple[tuple[int, int, int, int], float, list[tuple[float, float, float]]]:
+    a, b, c, d = tetrahedron
+    pa = positions[a].astype(np.float64)
+    pb = positions[b].astype(np.float64)
+    pc = positions[c].astype(np.float64)
+    pd = positions[d].astype(np.float64)
+    rest_edges = np.column_stack((pb - pa, pc - pa, pd - pa))
+    determinant = float(np.linalg.det(rest_edges))
+    if determinant < 0.0:
+        b, c = c, b
+        pb = positions[b].astype(np.float64)
+        pc = positions[c].astype(np.float64)
+        rest_edges = np.column_stack((pb - pa, pc - pa, pd - pa))
+        determinant = float(np.linalg.det(rest_edges))
+    volume = determinant / 6.0
+    inverse_edges = np.linalg.inv(rest_edges)
+    grad_b = inverse_edges[0]
+    grad_c = inverse_edges[1]
+    grad_d = inverse_edges[2]
+    grad_a = -grad_b - grad_c - grad_d
+    return (
+        (a, b, c, d),
+        volume,
+        [
+            (float(grad_a[0]), float(grad_a[1]), float(grad_a[2])),
+            (float(grad_b[0]), float(grad_b[1]), float(grad_b[2])),
+            (float(grad_c[0]), float(grad_c[1]), float(grad_c[2])),
+            (float(grad_d[0]), float(grad_d[1]), float(grad_d[2])),
+        ],
+    )
+
+
+def _triangle_area_and_rest_gradients(
+    positions: np.ndarray,
+    a: int,
+    b: int,
+    c: int,
+) -> tuple[float, list[tuple[float, float]]]:
+    pa = positions[a, :2].astype(np.float64)
+    pb = positions[b, :2].astype(np.float64)
+    pc = positions[c, :2].astype(np.float64)
+    rest_edges = np.array(
+        [
+            [pb[0] - pa[0], pc[0] - pa[0]],
+            [pb[1] - pa[1], pc[1] - pa[1]],
+        ],
+        dtype=np.float64,
+    )
+    determinant = float(np.linalg.det(rest_edges))
+    area = 0.5 * determinant
+    inverse_edges = np.linalg.inv(rest_edges)
+    grad_b = inverse_edges[0]
+    grad_c = inverse_edges[1]
+    grad_a = -grad_b - grad_c
+    return (
+        area,
+        [
+            (float(grad_a[0]), float(grad_a[1])),
+            (float(grad_b[0]), float(grad_b[1])),
+            (float(grad_c[0]), float(grad_c[1])),
+        ],
+    )
 
 
 def _elastic_box_particles_and_constraints(
@@ -1264,6 +3017,71 @@ def _distance_color_count(specs: tuple[DistanceConstraintSpec, ...]) -> int:
         if spec.colors is not None and len(spec.colors) > 0:
             color_count = max(color_count, max(spec.colors) + 1)
     return color_count
+
+
+def _triangle_color_count(specs: tuple[TriangleStrainConstraintSpec, ...]) -> int:
+    color_count = 1
+    for spec in specs:
+        if spec.colors is not None and len(spec.colors) > 0:
+            color_count = max(color_count, max(spec.colors) + 1)
+    return color_count
+
+
+def _tetrahedral_color_count(specs: tuple[TetrahedralStrainConstraintSpec, ...]) -> int:
+    color_count = 1
+    for spec in specs:
+        if spec.colors is not None and len(spec.colors) > 0:
+            color_count = max(color_count, max(spec.colors) + 1)
+    return color_count
+
+
+def _color_triangles_greedy(
+    particle_a: list[int],
+    particle_b: list[int],
+    particle_c: list[int],
+) -> list[int]:
+    incident_colors: dict[int, set[int]] = {}
+    colors: list[int] = []
+    for a, b, c in zip(particle_a, particle_b, particle_c):
+        used = (
+            incident_colors.get(a, set())
+            | incident_colors.get(b, set())
+            | incident_colors.get(c, set())
+        )
+        color = 0
+        while color in used:
+            color += 1
+        colors.append(color)
+        incident_colors.setdefault(a, set()).add(color)
+        incident_colors.setdefault(b, set()).add(color)
+        incident_colors.setdefault(c, set()).add(color)
+    return colors
+
+
+def _color_tetrahedra_greedy(
+    particle_a: list[int],
+    particle_b: list[int],
+    particle_c: list[int],
+    particle_d: list[int],
+) -> list[int]:
+    incident_colors: dict[int, set[int]] = {}
+    colors: list[int] = []
+    for a, b, c, d in zip(particle_a, particle_b, particle_c, particle_d):
+        used = (
+            incident_colors.get(a, set())
+            | incident_colors.get(b, set())
+            | incident_colors.get(c, set())
+            | incident_colors.get(d, set())
+        )
+        color = 0
+        while color in used:
+            color += 1
+        colors.append(color)
+        incident_colors.setdefault(a, set()).add(color)
+        incident_colors.setdefault(b, set()).add(color)
+        incident_colors.setdefault(c, set()).add(color)
+        incident_colors.setdefault(d, set()).add(color)
+    return colors
 
 
 def _axis_count(min_value: float, max_value: float, spacing: float) -> int:

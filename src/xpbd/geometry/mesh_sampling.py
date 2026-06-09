@@ -37,6 +37,22 @@ class MeshParticleSamples:
         return int(len(self.world_positions))
 
 
+@dataclass(frozen=True)
+class TriangleMeshData:
+    """Triangle mesh vertices and faces for visual rendering."""
+
+    vertices: np.ndarray
+    faces: np.ndarray
+
+    @property
+    def vertex_count(self) -> int:
+        return int(len(self.vertices))
+
+    @property
+    def face_count(self) -> int:
+        return int(len(self.faces))
+
+
 def sample_mesh_particles(
     path: str | Path,
     *,
@@ -67,6 +83,24 @@ def sample_mesh_particles(
     return MeshParticleSamples(
         local_positions=local_positions.astype(np.float32),
         world_positions=world_positions.astype(np.float32),
+    )
+
+
+def load_mesh_triangles(
+    path: str | Path,
+    *,
+    transform: AssetTransform,
+) -> TriangleMeshData:
+    """Load a mesh asset as transformed render triangles."""
+
+    mesh = _load_mesh(path)
+    mesh = _scaled_mesh(mesh, transform.scale)
+    local_vertices = np.asarray(mesh.vertices, dtype=np.float32)
+    world_vertices = apply_transform(local_vertices, transform)
+    faces = np.asarray(mesh.faces, dtype=np.int32)
+    return TriangleMeshData(
+        vertices=np.ascontiguousarray(world_vertices, dtype=np.float32),
+        faces=np.ascontiguousarray(faces, dtype=np.int32),
     )
 
 

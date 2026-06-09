@@ -59,22 +59,35 @@ class ParticlePairContactGenerator:
 
         for i in range(self.state.max_particles):
             if i < n and self.state.phase[i] == phase_a:
-                neighbor_count = self.grid.neighbor_counts[i]
-                for slot in range(self.grid.max_neighbors_per_particle):
-                    if slot < neighbor_count:
-                        j = self.grid.neighbors[i, slot]
-                        if j >= 0 and self.state.phase[j] == phase_b:
-                            emit = 1
-                            if phase_a == phase_b and j <= i:
-                                emit = 0
-                            if (
-                                ignore_same_body != 0
-                                and self.state.body_id[i] >= 0
-                                and self.state.body_id[i] == self.state.body_id[j]
-                            ):
-                                emit = 0
+                cx, cy, cz = self.grid._cell_coord(
+                    self.state.x[i],
+                    self.grid.origin[None],
+                    self.grid.cell_size[None],
+                )
+                for dz in range(-1, 2):
+                    for dy in range(-1, 2):
+                        for dx in range(-1, 2):
+                            nx = cx + dx
+                            ny = cy + dy
+                            nz = cz + dz
+                            if self.grid._is_valid_cell(nx, ny, nz) == 1:
+                                cell = self.grid._cell_index(nx, ny, nz)
+                                start = self.grid.cell_starts[cell]
+                                end = start + self.grid.cell_sizes[cell]
+                                for cursor in range(start, end):
+                                    j = self.grid.reordered_indices[cursor]
+                                    if j >= 0 and self.state.phase[j] == phase_b:
+                                        emit = 1
+                                        if phase_a == phase_b and j <= i:
+                                            emit = 0
+                                        if (
+                                            ignore_same_body != 0
+                                            and self.state.body_id[i] >= 0
+                                            and self.state.body_id[i] == self.state.body_id[j]
+                                        ):
+                                            emit = 0
 
-                            delta = self.state.x[i] - self.state.x[j]
-                            distance2 = delta.dot(delta)
-                            if emit == 1 and distance2 < rest_distance2 and distance2 > eps:
-                                self._add_contact(i, j, rest_distance, compliance, damping_beta)
+                                        delta = self.state.x[i] - self.state.x[j]
+                                        distance2 = delta.dot(delta)
+                                        if emit == 1 and distance2 < rest_distance2 and distance2 > eps:
+                                            self._add_contact(i, j, rest_distance, compliance, damping_beta)

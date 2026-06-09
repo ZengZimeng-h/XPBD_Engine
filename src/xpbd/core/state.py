@@ -16,6 +16,7 @@ class SimulationState:
         self.inv_mass = ti.field(dtype=ti.f32, shape=self.max_particles)
         self.phase = ti.field(dtype=ti.i32, shape=self.max_particles)
         self.body_id = ti.field(dtype=ti.i32, shape=self.max_particles)
+        self.density_support_scale = ti.field(dtype=ti.f32, shape=self.max_particles)
 
     @ti.kernel
     def clear(self):
@@ -28,6 +29,7 @@ class SimulationState:
             self.inv_mass[i] = 0.0
             self.phase[i] = 0
             self.body_id[i] = -1
+            self.density_support_scale[i] = 0.0
 
     def count(self) -> int:
         return int(self.particle_count[None])

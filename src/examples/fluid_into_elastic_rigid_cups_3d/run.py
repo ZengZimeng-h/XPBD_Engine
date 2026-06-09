@@ -22,6 +22,7 @@ from xpbd.render.ggui_particles import (
     ParticleRangeRenderBuffer,
     ParticleRenderConfig,
 )
+from xpbd.render.genesis_style_particles import GenesisStyleParticleRenderer
 from xpbd.scene import ParticleRange, Scene, SceneConfig
 
 
@@ -104,7 +105,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--density-damping-beta", type=float, default=0.0)
     parser.add_argument("--artificial-pressure-k", type=float, default=1.0e-5)
     parser.add_argument("--artificial-pressure-delta-q", type=float, default=0.1)
-    parser.add_argument("--density-sor", type=float, default=1.0)
+    parser.add_argument("--density-sor", "--density-relaxation", dest="density_sor", type=float, default=0.2)
     parser.add_argument("--rest-density", type=float, default=None)
     parser.add_argument("--box-spacing", type=float, default=0.01875)
     parser.add_argument("--solid-radius", type=float, default=0.011)
@@ -124,6 +125,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-neighbors", type=int, default=1024)
     parser.add_argument("--max-pair-contacts", type=int, default=2097152)
     parser.add_argument("--show-window", action="store_true")
+    parser.add_argument("--render-backend", choices=("genesis", "ggui"), default="genesis")
     parser.add_argument("--keep-open", action="store_true")
     parser.add_argument("--realtime", action="store_true")
     return parser.parse_args()
@@ -378,6 +380,18 @@ def draw_scene(
 
     renderer.begin_frame()
     renderer.draw_particle_field(
+        elastic_fluid_buffer.centers,
+        built.elastic_fluid_range.count,
+        radius=args.fluid_radius,
+        color=(0.10, 0.48, 1.0),
+    )
+    renderer.draw_particle_field(
+        rigid_fluid_buffer.centers,
+        built.rigid_fluid_range.count,
+        radius=args.fluid_radius,
+        color=(0.05, 0.72, 1.0),
+    )
+    renderer.draw_particle_field(
         elastic_cup_buffer.centers,
         built.elastic_cup_range.count,
         radius=args.solid_radius * 0.55,
@@ -390,18 +404,6 @@ def draw_scene(
         radius=args.solid_radius * 0.55,
         color=(0.58, 0.62, 0.68),
         opacity=args.solid_opacity,
-    )
-    renderer.draw_particle_field(
-        elastic_fluid_buffer.centers,
-        built.elastic_fluid_range.count,
-        radius=args.fluid_radius,
-        color=(0.10, 0.48, 1.0),
-    )
-    renderer.draw_particle_field(
-        rigid_fluid_buffer.centers,
-        built.rigid_fluid_range.count,
-        radius=args.fluid_radius,
-        color=(0.05, 0.72, 1.0),
     )
     renderer.end_frame()
     renderer.show()
@@ -579,7 +581,8 @@ def main() -> None:
 
     steps = simulation_steps(args)
     if args.show_window:
-        renderer = GGUIParticleRenderer(
+        renderer_cls = GenesisStyleParticleRenderer if args.render_backend == "genesis" else GGUIParticleRenderer
+        renderer = renderer_cls(
             ParticleRenderConfig(
                 title="XPBD Fluid Into Elastic and Rigid Cups",
                 camera_position=(1.75, 1.20, 1.45),

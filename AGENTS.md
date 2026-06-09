@@ -37,6 +37,10 @@ trimesh
 scipy
 rtree
 networkx
+vispy
+pyglet
+pysplashsurf
+scikit-image
 ```
 
 For interactive local work in PowerShell, activate the environment first. If the shell already has conda initialized, `conda activate taichi_xpbd` is enough; otherwise load the hook explicitly:
@@ -60,6 +64,18 @@ C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python -m pip ins
 ```
 
 Use these libraries for mesh parsing, scene concatenation, surface sampling support, and solid voxelization support. Do not hand-roll GLB/OBJ parsing while these dependencies are available.
+
+Genesis-style transparent particle rendering depends on `vispy` and `pyglet`. These packages are rendering-only dependencies used to create an OpenGL window and apply RGBA alpha blending in the visual layer; they must not change simulation state or solver behavior. If the environment is missing them, install them into the dedicated environment:
+
+```powershell
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python -m pip install vispy pyglet
+```
+
+Fluid surface reconstruction rendering should follow Genesis' particle `vis_mode="recon"` path: reconstruct a visual mesh from particle positions through a `particles_to_mesh(positions, radius, backend)` style helper, defaulting to the Genesis `splashsurf` backend. This depends on `pysplashsurf`. `scikit-image` is only a fallback for the local `metaball` backend or when the native Genesis-style backend is unavailable. These are rendering-only dependencies used to build temporary visual meshes from fluid particles; they must not change XPBD state, density constraints, contact generation, or solver behavior. If the environment is missing them, install them into the dedicated environment:
+
+```powershell
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python -m pip install pysplashsurf scikit-image
+```
 
 Launch examples and windowed demos through this environment as well:
 
