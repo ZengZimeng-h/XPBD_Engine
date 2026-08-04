@@ -113,6 +113,10 @@ class KinematicRangeTiltDriver:
             self.state.v[i] = zero
 
 
+if __import__("os").environ.get("XPBD_BACKEND", "").lower() == "warp":
+    from warp_xpbd.scene.controllers import KinematicRangeTiltDriver
+
+
 @dataclass
 class BuiltPouringScene:
     scene: Scene

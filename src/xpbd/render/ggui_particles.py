@@ -1,11 +1,13 @@
 """GPU particle rendering through Taichi GGUI."""
 
 import math
+import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import taichi as ti
 
 from xpbd.core.state import SimulationState
@@ -41,12 +43,22 @@ class GGUIParticleRenderer:
 
     def __init__(self, config: ParticleRenderConfig, show_window: bool = True):
         self.config = config
-        self._show_window = show_window
+        record_dir = os.environ.get("XPBD_RECORD_FRAMES")
+        self._record_dir = Path(record_dir).resolve() if record_dir else None
+        self._record_frame = 0
+        self._record_every = max(1, int(os.environ.get("XPBD_RECORD_EVERY", "1")))
+        offscreen_recording = (
+            self._record_dir is not None
+            and os.environ.get("XPBD_RECORD_OFFSCREEN", "1") != "0"
+        )
+        self._show_window = show_window and not offscreen_recording
+        if self._record_dir is not None:
+            self._record_dir.mkdir(parents=True, exist_ok=True)
         self.window = ti.ui.Window(
             config.title,
             res=config.resolution,
             vsync=False,
-            show_window=show_window,
+            show_window=self._show_window,
         )
         self.canvas = self.window.get_canvas()
         self.scene = self.window.get_scene()
@@ -57,6 +69,7 @@ class GGUIParticleRenderer:
         self._last_cursor_pos: tuple[float, float] | None = None
         self._exit_requested = False
         self._restart_requested = False
+        self._warp_position_fields: dict[int, object] = {}
         self._apply_camera_state()
 
     def render_particles(
@@ -94,6 +107,16 @@ class GGUIParticleRenderer:
         color: tuple[float, float, float] | None = None,
         opacity: float | None = None,
     ) -> None:
+        if type(centers).__module__.startswith("warp."):
+            # Rendering-only interoperability path. Warp owns simulation
+            # state; Taichi GGUI receives a synchronized snapshot.
+            key = id(centers)
+            buffer = self._warp_position_fields.get(key)
+            if buffer is None or buffer.shape[0] != centers.shape[0]:
+                buffer = ti.Vector.field(3, dtype=ti.f32, shape=centers.shape[0])
+                self._warp_position_fields[key] = buffer
+            buffer.from_numpy(centers.numpy())
+            centers = buffer
         rgb = self.config.particle_color if color is None else color
         alpha = self.config.particle_opacity if opacity is None else opacity
         self.scene.particles(
@@ -117,7 +140,15 @@ class GGUIParticleRenderer:
         self.window.save_image(str(save_path))
 
     def show(self) -> None:
-        self.window.show()
+        if (
+            self._record_dir is not None
+            and self._record_frame % self._record_every == 0
+        ):
+            output_index = self._record_frame // self._record_every
+            self.save_image(self._record_dir / f"frame_{output_index:05d}.png")
+        self._record_frame += 1
+        if self._show_window:
+            self.window.show()
 
     def is_open(self) -> bool:
         return self.window.running
@@ -350,9 +381,19 @@ class ParticleRangeRenderBuffer:
         self.max_particles = int(max_particles)
         self.state = state
         self.centers = ti.Vector.field(3, dtype=ti.f32, shape=self.max_particles)
+        self._warp_state = type(state.x).__module__.startswith("warp.")
+
+    def copy_from(self, start: int, count: int):
+        if self._warp_state:
+            values = self.state.x.numpy()
+            upload = np.zeros((self.max_particles, 3), dtype=np.float32)
+            upload[:count] = values[start : start + count]
+            self.centers.from_numpy(upload)
+        else:
+            self._copy_from_taichi(start, count)
 
     @ti.kernel
-    def copy_from(self, start: ti.i32, count: ti.i32):
+    def _copy_from_taichi(self, start: ti.i32, count: ti.i32):
         zero = ti.Vector([0.0, 0.0, 0.0])
         for i in range(self.max_particles):
             if i < count:

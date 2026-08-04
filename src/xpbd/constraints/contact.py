@@ -26,6 +26,12 @@ class ContactConstraints:
         self.damping_beta = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.lambda_accum = ti.field(dtype=ti.f32, shape=self.max_contacts)
         self.overflow_count = ti.field(dtype=ti.i32, shape=())
+        self.position_delta = ti.Vector.field(
+            3, dtype=ti.f32, shape=self.state.max_particles
+        )
+        self.position_delta_count = ti.field(
+            dtype=ti.i32, shape=self.state.max_particles
+        )
 
     @ti.kernel
     def clear(self):
@@ -39,9 +45,24 @@ class ContactConstraints:
             self.compliance[c] = 0.0
             self.damping_beta[c] = 0.0
             self.lambda_accum[c] = 0.0
+        for i in range(self.state.max_particles):
+            self.position_delta[i] = zero
+            self.position_delta_count[i] = 0
+
+    def solve(self, dt: float):
+        self._clear_position_deltas()
+        self._accumulate_position_deltas(dt)
+        self._apply_position_deltas()
 
     @ti.kernel
-    def solve(self, dt: ti.f32):
+    def _clear_position_deltas(self):
+        zero = ti.Vector([0.0, 0.0, 0.0])
+        for i in range(self.state.max_particles):
+            self.position_delta[i] = zero
+            self.position_delta_count[i] = 0
+
+    @ti.kernel
+    def _accumulate_position_deltas(self, dt: ti.f32):
         count = self.contact_count[None]
         for c in range(self.max_contacts):
             if c < count:
@@ -66,8 +87,22 @@ class ContactConstraints:
                     lambda_old = self.lambda_accum[c]
                     lambda_new = ti.max(lambda_old + delta_lambda, 0.0)
                     delta_lambda = lambda_new - lambda_old
-                    self.state.x[i] += w * self.normal[c] * delta_lambda
+                    correction = w * self.normal[c] * delta_lambda
+                    ti.atomic_add(self.position_delta[i][0], correction[0])
+                    ti.atomic_add(self.position_delta[i][1], correction[1])
+                    ti.atomic_add(self.position_delta[i][2], correction[2])
+                    ti.atomic_add(self.position_delta_count[i], 1)
                     self.lambda_accum[c] = lambda_new
+
+    @ti.kernel
+    def _apply_position_deltas(self):
+        n = self.state.particle_count[None]
+        for i in range(self.state.max_particles):
+            count = self.position_delta_count[i]
+            if i < n and self.state.inv_mass[i] > 0.0 and count > 0:
+                # UPP Sec. 3 constraint averaging, omega=1. This is the same
+                # race-free Jacobi update used by the Warp backend.
+                self.state.x[i] += self.position_delta[i] / ti.cast(count, ti.f32)
 
     @ti.kernel
     def max_violation(self) -> ti.f32:

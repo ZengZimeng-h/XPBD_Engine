@@ -3,18 +3,27 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from xpbd.collision.spatial_hash import SpatialHash3D
 from xpbd.core.runtime import init_taichi_cuda
-from xpbd.core.state import SimulationState
-from examples.common.particle_setup import setup_lattice_particles
+from xpbd.render.ggui_particles import GGUIParticleRenderer, ParticleRenderConfig
+if os.environ.get("XPBD_BACKEND", "").lower() == "warp":
+    from warp_xpbd.collision.spatial_hash import SpatialHash3D
+    from warp_xpbd.core.runtime import init_warp_cuda
+    from warp_xpbd.core.state import SimulationState
+else:
+    from examples.common.particle_setup import setup_lattice_particles
+    from xpbd.collision.spatial_hash import SpatialHash3D
+    from xpbd.core.state import SimulationState
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,6 +39,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--grid-z", type=int, default=8)
     parser.add_argument("--max-particles-per-cell", type=int, default=8)
     parser.add_argument("--max-neighbors", type=int, default=64)
+    parser.add_argument("--show-window", action="store_true")
     return parser.parse_args()
 
 
@@ -51,14 +61,37 @@ def main() -> None:
         raise ValueError("--max-neighbors must be positive")
 
     particle_count = args.nx * args.ny * args.nz
-    state = SimulationState(max_particles=particle_count)
-    setup_lattice_particles(
-        state,
-        (args.nx, args.ny, args.nz),
-        (0.25, 0.25, 0.25),
-        args.spacing,
-        1.0,
-    )
+    if os.environ.get("XPBD_BACKEND", "").lower() == "warp":
+        state = SimulationState(
+            max_particles=particle_count,
+            device=init_warp_cuda(),
+        )
+        positions = np.asarray(
+            [
+                (
+                    0.25 + ix * args.spacing,
+                    0.25 + iy * args.spacing,
+                    0.25 + iz * args.spacing,
+                )
+                for iz in range(args.nz)
+                for iy in range(args.ny)
+                for ix in range(args.nx)
+            ],
+            dtype=np.float32,
+        )
+        state.upload_particles(
+            positions,
+            np.ones(particle_count, dtype=np.float32),
+        )
+    else:
+        state = SimulationState(max_particles=particle_count)
+        setup_lattice_particles(
+            state,
+            (args.nx, args.ny, args.nz),
+            (0.25, 0.25, 0.25),
+            args.spacing,
+            1.0,
+        )
 
     grid = SpatialHash3D(
         state=state,
@@ -74,6 +107,22 @@ def main() -> None:
     min_neighbors = int(counts.min())
     max_neighbors = int(counts.max())
     avg_neighbors = float(counts.mean())
+
+    if args.show_window:
+        renderer = GGUIParticleRenderer(
+            ParticleRenderConfig(
+                title="Spatial Hash 3D",
+                camera_position=(1.35, 1.15, 1.35),
+                camera_lookat=(0.4, 0.4, 0.4),
+                particle_radius=0.025,
+                particle_color=(0.25, 0.75, 1.0),
+            ),
+            show_window=True,
+        )
+        try:
+            renderer.render_particles(state.x, state.count())
+        finally:
+            renderer.destroy()
 
     print("example spatial_hash_3d")
     print("backend cuda")

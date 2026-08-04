@@ -17,12 +17,15 @@ separate view layer.
 from __future__ import annotations
 
 import math
+import os
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 from xpbd.render.ggui_particles import ParticleRenderConfig
 
@@ -75,7 +78,18 @@ class GenesisStyleParticleRenderer:
 
     def __init__(self, config: ParticleRenderConfig, show_window: bool = True):
         self.config = config
-        self._show_window = show_window
+        record_dir = os.environ.get("XPBD_RECORD_FRAMES")
+        self._record_dir = Path(record_dir).resolve() if record_dir else None
+        self._record_frame = 0
+        self._record_every = max(1, int(os.environ.get("XPBD_RECORD_EVERY", "1")))
+        self._record_pending = False
+        offscreen_recording = (
+            self._record_dir is not None
+            and os.environ.get("XPBD_RECORD_OFFSCREEN", "1") != "0"
+        )
+        self._show_window = show_window and not offscreen_recording
+        if self._record_dir is not None:
+            self._record_dir.mkdir(parents=True, exist_ok=True)
         self._closed = False
         self._restart_requested = False
         self._exit_requested = False
@@ -89,7 +103,7 @@ class GenesisStyleParticleRenderer:
         self._app, self._scene = _import_vispy()
         self.canvas = self._scene.SceneCanvas(
             keys=None,
-            show=show_window,
+            show=self._show_window,
             size=config.resolution,
             title=config.title,
             bgcolor=(0.035, 0.04, 0.045, 1.0),
@@ -212,9 +226,19 @@ class GenesisStyleParticleRenderer:
         _hide_unused_layers(self._mesh_layers, self._mesh_layer_count)
         _hide_unused_layers(self._line_layers, self._line_layer_count)
         self.canvas.update()
+        self._record_pending = True
 
     def show(self) -> None:
         self._app.process_events()
+        if self._record_dir is not None and self._record_pending:
+            if self._record_frame % self._record_every == 0:
+                output_index = self._record_frame // self._record_every
+                rgba = self.canvas.render(alpha=True)
+                Image.fromarray(rgba).save(
+                    self._record_dir / f"frame_{output_index:05d}.png"
+                )
+            self._record_frame += 1
+            self._record_pending = False
 
     def is_open(self) -> bool:
         return not self._closed

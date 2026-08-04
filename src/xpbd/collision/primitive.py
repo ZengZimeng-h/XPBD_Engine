@@ -45,9 +45,8 @@ class BoxBoundary:
 class BoxContactGenerator:
     """Generate particle contacts against the six inner walls of a box.
 
-    To avoid parallel CUDA writes from multiple contacts on the same particle,
-    this generator emits only the deepest wall contact per particle. Repeated
-    solver iterations then resolve corner cases one contact at a time.
+    All active walls are emitted. ContactConstraints accumulates their deltas
+    and performs UPP constraint averaging, avoiding parallel position writes.
     """
 
     def __init__(self, state: SimulationState, contacts: ContactConstraints):
@@ -94,45 +93,44 @@ class BoxContactGenerator:
         for i in range(self.state.max_particles):
             if i < n and self.state.inv_mass[i] > 0.0:
                 p = self.state.x[i]
-                best_depth = 0.0
-                best_normal = ti.Vector([0.0, 0.0, 0.0])
-                best_offset = 0.0
-
                 depth = lower[0] - p[0]
-                if depth > best_depth:
-                    best_depth = depth
-                    best_normal = ti.Vector([1.0, 0.0, 0.0])
-                    best_offset = lower[0]
+                if depth > 0.0:
+                    self._add_contact(
+                        i, ti.Vector([1.0, 0.0, 0.0]), lower[0],
+                        compliance, damping_beta,
+                    )
 
                 depth = p[0] - upper[0]
-                if depth > best_depth:
-                    best_depth = depth
-                    best_normal = ti.Vector([-1.0, 0.0, 0.0])
-                    best_offset = -upper[0]
+                if depth > 0.0:
+                    self._add_contact(
+                        i, ti.Vector([-1.0, 0.0, 0.0]), -upper[0],
+                        compliance, damping_beta,
+                    )
 
                 depth = lower[1] - p[1]
-                if depth > best_depth:
-                    best_depth = depth
-                    best_normal = ti.Vector([0.0, 1.0, 0.0])
-                    best_offset = lower[1]
+                if depth > 0.0:
+                    self._add_contact(
+                        i, ti.Vector([0.0, 1.0, 0.0]), lower[1],
+                        compliance, damping_beta,
+                    )
 
                 depth = p[1] - upper[1]
-                if depth > best_depth:
-                    best_depth = depth
-                    best_normal = ti.Vector([0.0, -1.0, 0.0])
-                    best_offset = -upper[1]
+                if depth > 0.0:
+                    self._add_contact(
+                        i, ti.Vector([0.0, -1.0, 0.0]), -upper[1],
+                        compliance, damping_beta,
+                    )
 
                 depth = lower[2] - p[2]
-                if depth > best_depth:
-                    best_depth = depth
-                    best_normal = ti.Vector([0.0, 0.0, 1.0])
-                    best_offset = lower[2]
+                if depth > 0.0:
+                    self._add_contact(
+                        i, ti.Vector([0.0, 0.0, 1.0]), lower[2],
+                        compliance, damping_beta,
+                    )
 
                 depth = p[2] - upper[2]
-                if depth > best_depth:
-                    best_depth = depth
-                    best_normal = ti.Vector([0.0, 0.0, -1.0])
-                    best_offset = -upper[2]
-
-                if best_depth > 0.0:
-                    self._add_contact(i, best_normal, best_offset, compliance, damping_beta)
+                if depth > 0.0:
+                    self._add_contact(
+                        i, ti.Vector([0.0, 0.0, -1.0]), -upper[2],
+                        compliance, damping_beta,
+                    )

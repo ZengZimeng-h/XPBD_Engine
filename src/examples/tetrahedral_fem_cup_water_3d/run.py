@@ -57,7 +57,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cup-width", type=float, default=0.70)
     parser.add_argument("--cup-height", type=float, default=1.15)
     parser.add_argument("--cup-depth", type=float, default=0.70)
-    parser.add_argument("--wall-thickness", type=float, default=0.14)
+    parser.add_argument("--wall-thickness", type=float, default=0.18)
     parser.add_argument("--cup-segments-x", type=int, default=2)
     parser.add_argument("--cup-segments-y", type=int, default=8)
     parser.add_argument("--cup-segments-z", type=int, default=2)

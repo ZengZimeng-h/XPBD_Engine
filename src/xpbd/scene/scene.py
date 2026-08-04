@@ -1439,7 +1439,7 @@ class Scene:
         if collider_count == 0:
             return None
         return ContactConstraints(
-            max_contacts=state.max_particles * collider_count,
+            max_contacts=state.max_particles * collider_count * 6,
             state=state,
         )
 

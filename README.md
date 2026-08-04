@@ -34,6 +34,45 @@ taichi_arch cuda
 kernel_result [0, 1, 4, 9]
 ```
 
+## NVIDIA Warp Backend
+
+An initial CUDA-only NVIDIA Warp port lives in `src/warp_xpbd`. It mirrors the
+core particle state, semi-implicit integrator, graph-colored compliant distance
+constraints, and XPBD solver loop. The existing Taichi backend remains
+unchanged.
+
+Install and verify the pinned Warp runtime in the project environment:
+
+```powershell
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python -m pip install -r requirements-warp.txt
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python verify_warp.py
+```
+
+Run the Warp chain example and smoke test:
+
+```powershell
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python src\examples\warp_xpbd_chain_3d\run.py
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python tests\smoke_warp_xpbd_chain.py
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python tests\smoke_warp_taichi_parity.py
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python tests\smoke_warp_fluid_box.py
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python src\examples\warp_fluid_box_3d\run.py --steps 240 --record outputs\warp_fluid_box.mp4
+```
+
+Existing Scene-based examples can run unchanged through the Warp backend:
+
+```powershell
+C:\Users\11597\miniconda3\Scripts\conda.exe run -n taichi_xpbd python run_warp.py src\examples\tetrahedral_cantilever_beam_3d\run.py --quality preview
+```
+
+`run_warp.py` preserves the original example arguments and scene construction.
+For interactive rendering, simulation remains in native Warp CUDA arrays and a
+render-only adapter synchronizes positions into the existing Taichi GGUI layer.
+
+The Warp port covers every current constraint family, the public Scene/spec
+API, controllers, existing Scene-based example launching, GGUI/Genesis-style
+render data adapters, and off-screen MP4 recording.
+See `docs/warp_backend.md` for the coverage matrix and migration order.
+
 ## Run The XPBD Chain Example
 
 ```powershell

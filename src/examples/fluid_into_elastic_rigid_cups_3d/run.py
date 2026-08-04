@@ -71,6 +71,10 @@ class PinnedParticleRange:
             self.state.inv_mass[i] = 0.0
 
 
+if __import__("os").environ.get("XPBD_BACKEND", "").lower() == "warp":
+    from warp_xpbd.scene.controllers import PinnedParticleRange
+
+
 @dataclass
 class BuiltCupsScene:
     scene: Scene

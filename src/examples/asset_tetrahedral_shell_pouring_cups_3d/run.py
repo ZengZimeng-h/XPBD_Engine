@@ -23,8 +23,13 @@ from xpbd.render.ggui_particles import (
     ParticleRenderConfig,
 )
 from xpbd.render.genesis_style_particles import GenesisStyleParticleRenderer
-from xpbd.scene import AssetTransform, ParticleRange, Scene, SceneConfig
-from xpbd.scene.controllers import SoftBodyFrameController
+from xpbd.scene import (
+    AssetTransform,
+    ParticleRange,
+    Scene,
+    SceneConfig,
+    SoftBodyFrameController,
+)
 
 
 FLUID_PHASE = 1

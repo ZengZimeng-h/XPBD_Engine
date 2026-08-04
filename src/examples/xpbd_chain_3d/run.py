@@ -3,23 +3,37 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+import numpy as np
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from xpbd.constraints.distance import DistanceConstraints
-from xpbd.core.config import SolverConfig
 from xpbd.core.runtime import init_taichi_cuda
-from xpbd.core.solver import XPBDSolver
-from xpbd.core.state import SimulationState
-from examples.common.particle_setup import (
-    setup_chain_distance_constraints,
-    setup_chain_particles,
+from xpbd.render.ggui_particles import (
+    GGUIParticleRenderer,
+    ParticleRenderConfig,
 )
+if os.environ.get("XPBD_BACKEND", "").lower() == "warp":
+    from warp_xpbd.constraints.distance import DistanceConstraints
+    from warp_xpbd.core.config import SolverConfig
+    from warp_xpbd.core.runtime import init_warp_cuda
+    from warp_xpbd.core.solver import XPBDSolver
+    from warp_xpbd.core.state import SimulationState
+else:
+    from examples.common.particle_setup import (
+        setup_chain_distance_constraints,
+        setup_chain_particles,
+    )
+    from xpbd.constraints.distance import DistanceConstraints
+    from xpbd.core.config import SolverConfig
+    from xpbd.core.solver import XPBDSolver
+    from xpbd.core.state import SimulationState
 
 
 def parse_args() -> argparse.Namespace:
@@ -33,6 +47,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mass", type=float, default=1.0)
     parser.add_argument("--compliance", type=float, default=1.0e-6)
     parser.add_argument("--gravity-y", type=float, default=-9.81)
+    parser.add_argument("--show-window", action="store_true")
+    parser.add_argument("--keep-open", action="store_true")
+    parser.add_argument("--realtime", action="store_true")
     return parser.parse_args()
 
 
@@ -81,7 +98,11 @@ def main() -> None:
     if args.compliance < 0.0:
         raise ValueError("--compliance must be non-negative")
 
-    state = SimulationState(max_particles=args.particles)
+    warp_backend = os.environ.get("XPBD_BACKEND", "").lower() == "warp"
+    if warp_backend:
+        state = SimulationState(args.particles, init_warp_cuda())
+    else:
+        state = SimulationState(max_particles=args.particles)
     constraints = DistanceConstraints(max_constraints=args.particles - 1, state=state)
     config = SolverConfig(
         dt=args.dt,
@@ -91,22 +112,62 @@ def main() -> None:
     )
     solver = XPBDSolver(state=state, distance_constraints=constraints, config=config)
 
-    setup_chain_particles(
-        state,
-        args.particles,
-        (-0.5 * args.spacing * (args.particles - 1), 0.5, 0.0),
-        args.spacing,
-        args.mass,
-    )
-    setup_chain_distance_constraints(
-        constraints,
-        args.particles,
-        args.spacing,
-        args.compliance,
-    )
+    if warp_backend:
+        positions = np.zeros((args.particles, 3), dtype=np.float32)
+        positions[:, 0] = (
+            -0.5 * args.spacing * (args.particles - 1)
+            + args.spacing * np.arange(args.particles, dtype=np.float32)
+        )
+        positions[:, 1] = 0.5
+        inv_masses = np.full(args.particles, 1.0 / args.mass, dtype=np.float32)
+        inv_masses[0] = 0.0
+        state.upload_particles(positions, inv_masses)
+        particle_i = np.arange(args.particles - 1, dtype=np.int32)
+        constraints.upload(
+            particle_i,
+            particle_i + 1,
+            np.full(args.particles - 1, args.spacing, dtype=np.float32),
+            np.full(args.particles - 1, args.compliance, dtype=np.float32),
+        )
+    else:
+        setup_chain_particles(
+            state,
+            args.particles,
+            (-0.5 * args.spacing * (args.particles - 1), 0.5, 0.0),
+            args.spacing,
+            args.mass,
+        )
+        setup_chain_distance_constraints(
+            constraints,
+            args.particles,
+            args.spacing,
+            args.compliance,
+        )
 
-    for _ in range(args.steps):
-        solver.step()
+    if args.show_window:
+        renderer = GGUIParticleRenderer(
+            ParticleRenderConfig(
+                title="XPBD Chain 3D",
+                camera_position=(0.0, 0.5, 2.2),
+                camera_lookat=(0.0, 0.1, 0.0),
+                particle_radius=max(0.012, 0.22 * args.spacing),
+            ),
+            show_window=True,
+        )
+        try:
+            renderer.run_window_loop(
+                steps=args.steps,
+                dt=args.dt,
+                step=solver.step,
+                draw=lambda: renderer.render_particles(state.x, state.count()),
+                realtime=args.realtime,
+                keep_open=args.keep_open,
+            )
+        finally:
+            renderer.destroy()
+    else:
+        for _ in range(args.steps):
+            solver.step()
 
     stats = chain_stats(state, args.spacing)
     print("example xpbd_chain_3d")
